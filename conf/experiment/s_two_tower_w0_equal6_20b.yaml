@@ -1,5 +1,5 @@
 # @package _global_
-# Two-tower 6+6: the 12+12 interleaved arm at half depth (read levels 1..6).
+# Two-tower 6+6: the 12+12 layer-aligned arm at half depth (read levels 1..6).
 defaults:
   - override /model: two_tower
 experiment:

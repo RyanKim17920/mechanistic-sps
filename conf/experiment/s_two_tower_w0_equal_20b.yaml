@@ -1,6 +1,6 @@
 # @package _global_
-# Two-tower 12+12: interleaved read (read_map post, pred block i reads state level i+1),
-# no pred-pred window, separate predict embedding, untied LM head.
+# Two-tower 12+12: layer-aligned read (read_map post, pred block i reads state level i+1),
+# separate predict embedding, untied LM head.
 defaults:
   - override /model: two_tower
 experiment:

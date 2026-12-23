@@ -69,8 +69,8 @@ Under ``read_map='final'`` every edge reads level L_s, so there is no direct rea
 level i+1 for any i < L_s and the stack-vs-read split is UNDEFINED BY CONSTRUCTION -- the
 JSON says so in ``stack_read_defined``/``note`` rather than reporting a number.  For that
 arm the per-edge cosines (edge vs edge, edge vs total) are still measured and are what the
-figure shows; they are NOT comparable to the interleaved arm's pair cosines, because there
-they all pass through one shared Jacobian.
+figure shows; they are NOT comparable to the Two-tower (``read_map='post'``) arm's pair
+cosines, because here they all pass through one shared Jacobian.
 
 Usage
 -----
