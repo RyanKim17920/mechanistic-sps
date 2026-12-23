@@ -27,6 +27,50 @@ stops with a message naming it. Rebuilding the tables and figures and running th
 | `DUALSPS_HF_REPO` | Hugging Face repo of the checkpoints (`hf_export.py` only) | `ryankim17920/mechanistic-sps` |
 | `DUALSPS_RESULTS` | paper inputs (ledger, wall-clock, analysis JSONs) | `scripts/analysis/results` |
 
+## Paper names and code names
+
+A run name is three things at once: the config file `conf/experiment/<run>.yaml`, the
+output directory `<DUALSPS_OUT_ROOT>/out/<run>/`, and the checkpoint path on the Hugging
+Face Hub. The paper's names map to them as follows. Classes are under `src/modeling/models/`.
+
+| Paper name | Class | What sets it apart in the config | Run name |
+|---|---|---|---|
+| Transformer | `full_attention_model.Model` | `model: standard`, `tie_lm_head: false` | `s_full_attention_20b_fw100_untied` |
+| Transformer, tied head | same | `model: standard` | `s_full_attention_20b_fw100` |
+| SPS | `sps.SPSModel` | `model: sps`, `tie_lm_head: false` | `s_sps_w64_20b_fw100_untied` |
+| SPS, tied head | same | `model: sps` | `s_sps_w64_20b_fw100` |
+| Two-tower 12+12, 6+6 | `two_tower.core.TwoTowerModel` | `read_map: post` | `s_two_tower_w0_equal_20b`, `s_two_tower_w0_equal6_20b` |
+| Sequential 12+12, 6+6, 3+9, 9+3 | same | `read_map: final` | `s_two_tower_seq12_20b`, `s_two_tower_seq6_20b`, `s_two_tower_seq3p9_20b`, `s_two_tower_seq9p3_20b` |
+| Sequential 6+6 (`<predict>` input) | same | `read_map: final`, `predict_embedding: constant` | `s_two_tower_seq6_cpause_20b` |
+| Sequential 6+6 (tied head, `<predict>` input) | same | `read_map: final`, `predict_embedding: constant`, `tie_lm_head: true` | `s_two_tower_seq6_slim_20b` |
+| Two-tower 12+6 (top-aligned) | same | `read_map: top`, `state_n_layer: 12`, `pred_n_layer: 6` | `s_two_tower_asym_20b` |
+| Two-tower 12+12 (shared attention only) | same | `read_map: post`, `tie_attn_across_towers: true` | `s_two_tower_w0_equal_tiedattn_20b` |
+| Two-tower 12+12 (MLP reallocation) | same | `read_map: post`, `state_intermediate: 1152`, `pred_intermediate: 3456` | `s_two_tower_w0_s1152p3456_20b` |
+| Shared Two-tower 12+12 | same | `read_map: pre`, `tie_attn_`, `tie_ffn_` and `tie_norms_across_towers: true` | `s_two_tower_w0_shared_20b` |
+| Shared Sequential 12+12 | same | `read_map: final`, the same three `tie_*` keys | `s_two_tower_seq12_tied_20b` |
+| AF-SPS | same | `read_map: pre`, `share_ffn_across_towers: true` | `s_two_tower_afsps_faithful_20b` |
+| Freeze-and-retrain | same | `training.freeze_state_from`, and `read_map: final`, `post` or `explicit` | `s_two_tower_frz_{seq6src,tt6src}_{final,post,early}_20b` |
+
+`read_map` picks the state layer each prediction layer reads, and the docstring of
+`two_tower/core.py` defines every value. Sequential is the two-tower model with every
+prediction layer reading the final state layer (`read_map: final`). Two-tower reads the
+state layer of the same depth (`read_map: post`). Both run the same forward pass,
+`TwoTowerModel._forward_towers`: the state tower runs to completion, then the prediction
+tower, with no recurrence, and the state tower never reads the prediction tower. Only
+AF-SPS takes a different path (`_forward_shared_ffn`), because its shared FFN needs both
+streams at each layer.
+
+Some parts of the run names are historical and carry no meaning in the current code:
+
+- `w0` marks the Two-tower runs. It stood for a prediction-window option that every run
+  left at 0 and that the model no longer has (`TwoTowerConfig.REMOVED_FIELDS` keeps it so
+  that older checkpoints load).
+- `equal` means equal depth in both towers, and `seq` means Sequential.
+- `slim`, `cpause`, `asym`, `tied` and `faithful` are the variants in the table above.
+- The Hydra tag `parallel` in the Two-tower configs means `read_map: post`.
+
+A seed replicate appends `_seed2` or `_seed3`.
+
 ## Rebuild the tables and figures from the committed results (CPU only)
 
 ```bash
