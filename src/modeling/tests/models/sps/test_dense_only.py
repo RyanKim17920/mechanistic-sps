@@ -52,6 +52,8 @@ def test_sps_forward_reads_odd_slot_logits() -> None:
 
 
 def test_sps_triton_symbol_imports_cleanly() -> None:
+    # Only meaningful where triton exists; without it sps.core falls back to None by design.
+    pytest.importorskip("triton")
     from modeling.models.attention.triton_sps_flash_attention import ATTN_FWD_CONFIGS
     from modeling.models.sps.core import triton_sps_sliding_attention
 
