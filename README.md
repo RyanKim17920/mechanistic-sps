@@ -55,6 +55,20 @@ each paper figure/table to its command, and the corpus and data order are in
 [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 Tests: `uv run python -m pytest`.
 
+## Paper names and code names
+
+| Paper | Class | Set by | Run names |
+|---|---|---|---|
+| Transformer | `full_attention_model.Model` | `model: standard` | `s_full_attention_*` |
+| SPS | `sps.SPSModel` | `model: sps` | `s_sps_w64_*` |
+| Two-tower | `two_tower.core.TwoTowerModel` | `read_map: post` | `s_two_tower_w0_equal*` |
+| Sequential | `two_tower.core.TwoTowerModel` | `read_map: final` | `s_two_tower_seq*` |
+
+Sequential is the two-tower model with every prediction layer reading the final state
+layer. Both arms share one forward pass, which runs the state tower and then the prediction
+tower with no recurrence. The `w0` in run names is historical. The full table is in
+[`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md#paper-names-and-code-names).
+
 ## License
 
 MIT. The model code started from the SPS reference implementation
