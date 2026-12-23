@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """The two-tower model: the state and prediction (pred) streams as two towers.
 
 This one class, ``TwoTowerModel``, is both of the paper's two-tower arms. ``read_map``
@@ -58,6 +56,8 @@ Checkpoints written before three unused fields were removed still carry them in
 ``model_args``; ``TwoTowerConfig.REMOVED_FIELDS`` lists them with the only value they ever
 took, and ``modeling.models.model.config_args`` drops them on load.
 """
+
+from __future__ import annotations
 
 import math
 from dataclasses import dataclass
