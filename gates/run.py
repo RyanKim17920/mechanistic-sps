@@ -65,7 +65,7 @@ G4_PARALLEL = 4    # arms run concurrently
 # source config's own model, initialised with a seed derived from SYNTH_SEED and the source
 # run's name (not the target's seed, so a missing load would show, and different per
 # source), state-tower tensors only. `real` reads the trained checkpoints
-# under <DUALSPS_OUT_ROOT>/out/ (needs them on disk). Goldens: `<name>@synthetic` / `<name>`.
+# under <MSPS_OUT_ROOT>/out/ (needs them on disk). Goldens: `<name>@synthetic` / `<name>`.
 FRZ_SOURCES = ("synthetic", "real")
 SYNTH_SEED = 0
 
@@ -160,7 +160,7 @@ def freeze_source(name: str):
 def frz_source_ckpt(src_run: str, mode: str, root: Path) -> Path:
     """Put `src_run`'s final checkpoint at <root>/out/<src_run>/ (where train.py looks with
     system.out_root=<root>) and return its path: written from a seeded init (`synthetic`) or
-    linked to the trained one under <DUALSPS_OUT_ROOT>/out/ (`real`)."""
+    linked to the trained one under <MSPS_OUT_ROOT>/out/ (`real`)."""
     d = root / "out" / src_run
     have = sorted(d.glob("ckpt_tokens_*_final.pt"))
     if have:
@@ -604,7 +604,7 @@ def main():
     ap.add_argument("--frz-source", choices=FRZ_SOURCES, default="synthetic",
                     help="g3/g4: source checkpoint of the freeze-and-retrain configs: a seeded "
                          "synthetic one (default, self-contained) or the trained ones under "
-                         "<DUALSPS_OUT_ROOT>/out/")
+                         "<MSPS_OUT_ROOT>/out/")
     a = ap.parse_args()
     names = list(GATES) if a.gates == ["all"] else a.gates
     if len(names) > 1:   # one subprocess per gate, all at once

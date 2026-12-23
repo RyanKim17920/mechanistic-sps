@@ -200,7 +200,7 @@ def _stats(ms: list[float]) -> dict:
 
 
 def val_bin(cfg) -> Path:
-    """<DUALSPS_DATA_ROOT>/data/<cfg.data.dataset>/val.bin, the config's own val split."""
+    """<MSPS_DATA_ROOT>/data/<cfg.data.dataset>/val.bin, the config's own val split."""
     path = repo_paths.data_root() / "data" / cfg.data.dataset / "val.bin"
     if not path.is_file():
         raise FileNotFoundError(f"no val.bin for dataset {cfg.data.dataset!r} at {path}")

@@ -1,6 +1,6 @@
 """Run-output lookup for the scripts that run outside Hydra, on top of src/repo_paths.py.
 
-    <DUALSPS_OUT_ROOT>/out/<run>/*.pt     checkpoints (same layout as train.py's system.out_root)
+    <MSPS_OUT_ROOT>/out/<run>/*.pt     checkpoints (same layout as train.py's system.out_root)
 """
 from __future__ import annotations
 

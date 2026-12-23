@@ -2,7 +2,7 @@
 # are not tracked. Pass the venv explicitly in a checkout without .venv:
 #   make check PYTHON=<path to venv>/bin/python
 # The freeze-and-retrain gates use a synthetic source checkpoint by default; with the two
-# trained source runs under $DUALSPS_OUT_ROOT/out/, `make check FRZ=real` checks those too.
+# trained source runs under $MSPS_OUT_ROOT/out/, `make check FRZ=real` checks those too.
 PYTHON ?= $(firstword $(wildcard .venv/bin/python) python)
 FRZ ?= synthetic
 GPU ?= 0
@@ -28,7 +28,7 @@ paper:
 	$(PYTHON) scripts/analysis/make_tables.py
 	$(PYTHON) scripts/analysis/paper_figures.py
 
-# Copy the live ledger and wall-clock rows ($DUALSPS_OUT_ROOT/results/{ledger,wallclock}.jsonl,
+# Copy the live ledger and wall-clock rows ($MSPS_OUT_ROOT/results/{ledger,wallclock}.jsonl,
 # where eval_runs.py and bench_wallclock.py append) over the snapshot the paper is built from.
 snapshot:
 	$(PYTHON) scripts/tools/ledger.py --snapshot

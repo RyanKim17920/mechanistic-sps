@@ -34,9 +34,9 @@ environment or `<repo>/.env`; there are no machine-specific defaults, and the pa
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DUALSPS_DATA_ROOT` | required by the GPU analyses | tokenized corpus (`<root>/data/<dataset>/{train,val}.bin`) |
-| `DUALSPS_OUT_ROOT` | `DUALSPS_DATA_ROOT` | run outputs (`<root>/out/<run>/*.pt`) |
-| `DUALSPS_RESULTS` | `scripts/analysis/results` | the paper's inputs: ledger, wallclock, analysis JSONs |
+| `MSPS_DATA_ROOT` | required by the GPU analyses | tokenized corpus (`<root>/data/<dataset>/{train,val}.bin`) |
+| `MSPS_OUT_ROOT` | `MSPS_DATA_ROOT` | run outputs (`<root>/out/<run>/*.pt`) |
+| `MSPS_RESULTS` | `scripts/analysis/results` | the paper's inputs: ledger, wallclock, analysis JSONs |
 
 `results/SOURCES.md` records where `ledger.jsonl` and `wallclock.jsonl` came from.
 

@@ -8,7 +8,7 @@ set -euo pipefail
 BASE="/tmp/${USER:-$(id -un)}/dualsps_eval_$$"
 export TRITON_CACHE_DIR="$BASE/triton"
 export TORCHINDUCTOR_CACHE_DIR="$BASE/inductor"
-export DUALSPS_NODE_LOCAL_CACHE=1   # checked by scripts/analysis/common.assert_node_local_triton
+export MSPS_NODE_LOCAL_CACHE=1   # checked by scripts/analysis/common.assert_node_local_triton
 mkdir -p "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR"
 trap 'rm -rf "$BASE"' EXIT
 "${PYTHON:-.venv/bin/python}" "$@"

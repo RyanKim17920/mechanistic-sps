@@ -16,7 +16,7 @@ applies ``freeze_state_tower`` from the source checkpoint, and asserts:
      optimizer; every pred-tower param is trainable.
 
 The source checkpoints are the final checkpoints of the configs' training.freeze_state_from
-runs under <DUALSPS_OUT_ROOT>/out/; the val batch comes from <DUALSPS_DATA_ROOT>/data/
+runs under <MSPS_OUT_ROOT>/out/; the val batch comes from <MSPS_DATA_ROOT>/data/
 <cfg.data.dataset>/val.bin.
 
 Usage (one GPU): scripts/run/eval_shim.sh scripts/two_tower/freeze_retrain_check.py

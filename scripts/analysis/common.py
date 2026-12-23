@@ -496,10 +496,10 @@ def save_json(path, obj):
 def assert_node_local_triton():
     """A Triton cache shared on a network filesystem silently returns WRONG KERNELS
     (measured val_nll 9.71 vs 3.11).  scripts/run/eval_shim.sh makes a fresh node-local cache and
-    sets DUALSPS_NODE_LOCAL_CACHE=1; anything else (including an unset TRITON_CACHE_DIR,
+    sets MSPS_NODE_LOCAL_CACHE=1; anything else (including an unset TRITON_CACHE_DIR,
     whose default ~/.triton is often on NFS) is refused."""
     tc = os.environ.get("TRITON_CACHE_DIR", "")
-    assert os.environ.get("DUALSPS_NODE_LOCAL_CACHE") == "1" and tc, (
+    assert repo_paths.env("NODE_LOCAL_CACHE") == "1" and tc, (
         "no node-local Triton cache: a shared cache can return wrong kernels without any "
         "error. Run this through scripts/run/eval_shim.sh.")
     print(f"TRITON_CACHE_DIR={tc}", flush=True)

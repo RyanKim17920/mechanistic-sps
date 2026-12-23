@@ -1,7 +1,7 @@
 # Provenance of the paper inputs
 
 `scripts/analysis/results/` is the one results directory the paper is built from
-(`repo_paths.RESULTS`, overridable with `DUALSPS_RESULTS`). The analysis JSONs are written
+(`repo_paths.RESULTS`, overridable with `MSPS_RESULTS`). The analysis JSONs are written
 by the scripts in `scripts/analysis/` (see `scripts/analysis/README.md`). The two files
 below are snapshots of the live files that the evaluation and the benchmark append to, so
 the paper rebuilds from the repository alone:
@@ -22,7 +22,7 @@ job; nothing reads it, and the current code no longer records it.
 ## Checkpoints behind the result files
 
 The analysis JSONs were measured on the checkpoints in two public Hugging Face repos. No login
-is needed; files land in `<DUALSPS_OUT_ROOT>/out/<run>/`, where the scripts look for them.
+is needed; files land in `<MSPS_OUT_ROOT>/out/<run>/`, where the scripts look for them.
 
 - [`ryankim17920/mechanistic-sps`](https://huggingface.co/ryankim17920/mechanistic-sps): the
   20B final of every paper run, weights only. Every analysis that reads a final:
@@ -66,14 +66,14 @@ directories and the host. The machine-specific part of each is written as a plac
 
 | Placeholder | Stands for |
 |---|---|
-| `${DATA_ROOT}` | `DUALSPS_DATA_ROOT` of the machine that ran the job |
+| `${DATA_ROOT}` | `MSPS_DATA_ROOT` of the machine that ran the job |
 | `${REPO}` | the checkout the job ran from |
 | `${SCRATCH}`, `${HOME}`, `/tmp/${USER}` | other per-user directories |
 | `node-<k>`, `login-node` | the host the job ran on |
 
 Only these strings differ from what the jobs wrote. Every number, key and list is unchanged,
 which was checked field by field on the parsed JSON. No generator, gate or ledger code reads
-any of these fields: all inputs are located through `repo_paths` and the `DUALSPS_*`
+any of these fields: all inputs are located through `repo_paths` and the `MSPS_*`
 variables.
 
 ## Files that no generator reads

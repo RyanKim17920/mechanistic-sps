@@ -10,7 +10,7 @@ training run).
 
 ```bash
 uv sync                    # Python 3.10, PyTorch 2.9, pinned in uv.lock
-cp .env.example .env       # then set DUALSPS_DATA_ROOT (and optionally DUALSPS_OUT_ROOT)
+cp .env.example .env       # then set MSPS_DATA_ROOT (and optionally MSPS_OUT_ROOT)
 ```
 
 Machine-specific locations come from environment variables, and have no machine-specific
@@ -21,16 +21,16 @@ stops with a message naming it. Rebuilding the tables and figures and running th
 
 | Variable | Holds | Default |
 |---|---|---|
-| `DUALSPS_DATA_ROOT` | tokenized corpus, `<root>/data/fineweb-edu-100bt/{train,val}.bin` | none: required for data, training, evaluation and analyses |
-| `DUALSPS_OUT_ROOT` | run outputs, `<root>/out/<run>/`, and the live ledger and wall-clock rows, `<root>/results/` | `DUALSPS_DATA_ROOT` |
-| `DUALSPS_LOG_DIR` | training logs, read by `eval_runs.py` for throughput | `<DUALSPS_DATA_ROOT>/logs` |
-| `DUALSPS_HF_REPO` | Hugging Face repo of the checkpoints (`hf_export.py` only) | `ryankim17920/mechanistic-sps` |
-| `DUALSPS_RESULTS` | paper inputs (ledger, wall-clock, analysis JSONs) | `scripts/analysis/results` |
+| `MSPS_DATA_ROOT` | tokenized corpus, `<root>/data/fineweb-edu-100bt/{train,val}.bin` | none: required for data, training, evaluation and analyses |
+| `MSPS_OUT_ROOT` | run outputs, `<root>/out/<run>/`, and the live ledger and wall-clock rows, `<root>/results/` | `MSPS_DATA_ROOT` |
+| `MSPS_LOG_DIR` | training logs, read by `eval_runs.py` for throughput | `<MSPS_DATA_ROOT>/logs` |
+| `MSPS_HF_REPO` | Hugging Face repo of the checkpoints (`hf_export.py` only) | `ryankim17920/mechanistic-sps` |
+| `MSPS_RESULTS` | paper inputs (ledger, wall-clock, analysis JSONs) | `scripts/analysis/results` |
 
 ## Paper names and code names
 
 A run name is three things at once: the config file `conf/experiment/<run>.yaml`, the
-output directory `<DUALSPS_OUT_ROOT>/out/<run>/`, and the checkpoint path on the Hugging
+output directory `<MSPS_OUT_ROOT>/out/<run>/`, and the checkpoint path on the Hugging
 Face Hub. The paper's names map to them as follows. Classes are under `src/modeling/models/`.
 
 | Paper name | Class | What sets it apart in the config | Run name |
@@ -88,7 +88,7 @@ Run `make paper` before `make check`. `paper/figures/` and `paper/tables/` are n
 and gate G1 fails until `make paper` has written them. `make check` runs the CPU gates
 described in `gates/README.md` and needs no data, checkpoint
 or environment variable: the freeze-and-retrain gates build their frozen source checkpoint
-on the fly. With the two trained source runs under `$DUALSPS_OUT_ROOT/out/` (train them, or
+on the fly. With the two trained source runs under `$MSPS_OUT_ROOT/out/` (train them, or
 download them, below), `make check FRZ=real` also checks the real ones. Some goldens are
 host-specific: the training-step gate (G4) is bit-exact only on the same CPU type and thread
 count, and the figure gate (G1) depends on the matplotlib install
@@ -131,7 +131,7 @@ venv first on `PATH` and sets `WANDB_MODE=offline` unless you set it:
 
 ```bash
 source scripts/run/env.sh
-mkdir -p "$DUALSPS_LOG_DIR"    # training logs, where eval_runs.py finds them
+mkdir -p "$MSPS_LOG_DIR"    # training logs, where eval_runs.py finds them
 ```
 
 ### 1. Data
@@ -139,7 +139,7 @@ mkdir -p "$DUALSPS_LOG_DIR"    # training logs, where eval_runs.py finds them
 On a CPU machine with about 64 cores and 200 GB of RAM:
 
 ```bash
-python src/data/prepare.py system.data_root="$DUALSPS_DATA_ROOT"
+python src/data/prepare.py system.data_root="$MSPS_DATA_ROOT"
 ```
 
 This tokenizes 36 shards of FineWeb-Edu `sample-100BT` (the first 36 in sorted order,
@@ -147,7 +147,7 @@ processed in a seeded shuffled order) with the GPT-2 tokenizer into `train.bin`
 (27,089,110,623 tokens) and `val.bin` (13,099,931 tokens). The recipe (Hub revision, shard
 selection, seeds, worker count) is `conf/data/fineweb-edu-100bt.yaml`; the output depends on
 its worker count, not on the machine's CPU count. The download (~74 GB of parquet) goes to
-`$HF_HOME`, or to `<DUALSPS_DATA_ROOT>/.hf_cache` when `HF_HOME` is unset.
+`$HF_HOME`, or to `<MSPS_DATA_ROOT>/.hf_cache` when `HF_HOME` is unset.
 The machine needs outbound network access: the shard list and any missing shards come
 from the Hugging Face Hub, and tiktoken fetches the GPT-2 BPE files from openaipublic on first use.
 "Corpus and data stream" below covers the corpus and the data order. `data/MANIFEST.json` records
@@ -156,7 +156,7 @@ the sha256 of both files; compare them with
 ```bash
 python -c "import json; [print(f['sha256'], n) for n, f in json.load(open('data/MANIFEST.json'))['files'].items()]" \
     > /tmp/corpus.sha256
-(cd $DUALSPS_DATA_ROOT/data/fineweb-edu-100bt && sha256sum -c /tmp/corpus.sha256)
+(cd $MSPS_DATA_ROOT/data/fineweb-edu-100bt && sha256sum -c /tmp/corpus.sha256)
 ```
 
 ### 2. Training
@@ -174,7 +174,7 @@ later as a run to resume:
 # 5 steps of 96 x 4,096 tokens on one 8-GPU node
 torchrun --standalone --nproc_per_node=8 --no-python scripts/run/rank_shim.sh \
     scripts/train.py +experiment=s_two_tower_seq6_20b \
-    system.data_root="$DUALSPS_DATA_ROOT" system.out_root="$PWD/smoke" \
+    system.data_root="$MSPS_DATA_ROOT" system.out_root="$PWD/smoke" \
     training.max_tokens=1966080 scheduler.warmup_tokens=786432 scheduler.lr_decay_tokens=786432 \
     training.eval_total_tokens=393216 training.eval_interval_tokens=1966080 logging.wandb_log=false
 ```
@@ -195,11 +195,11 @@ EXP=s_two_tower_seq6_20b
 { echo "exp=$EXP host=$(hostname) start=$(date -Is)"
   torchrun --standalone --nproc_per_node=8 --no-python scripts/run/rank_shim.sh \
       scripts/train.py "+experiment=$EXP" \
-      system.data_root="$DUALSPS_DATA_ROOT" system.out_root="$DUALSPS_OUT_ROOT"
-} 2>&1 | tee "$DUALSPS_LOG_DIR/${EXP}_$(date +%Y%m%d-%H%M%S).out"
+      system.data_root="$MSPS_DATA_ROOT" system.out_root="$MSPS_OUT_ROOT"
+} 2>&1 | tee "$MSPS_LOG_DIR/${EXP}_$(date +%Y%m%d-%H%M%S).out"
 ```
 
-Checkpoints go to `<DUALSPS_OUT_ROOT>/out/<EXP>/`. Running the same `EXP` again resumes from
+Checkpoints go to `<MSPS_OUT_ROOT>/out/<EXP>/`. Running the same `EXP` again resumes from
 its latest checkpoint. The 39 configs in `conf/experiment/`:
 
 | Model | Configs |
@@ -225,7 +225,7 @@ paper arm: it is the first AF-SPS run, whose checkpoint ladder feeds the `afsps`
 
 The freeze-and-retrain runs load the frozen state tower from the final checkpoint of the run
 named by their `training.freeze_state_from` (`s_two_tower_seq6_20b` or
-`s_two_tower_w0_equal6_20b`) under `<DUALSPS_OUT_ROOT>/out/`, which must hold exactly one
+`s_two_tower_w0_equal6_20b`) under `<MSPS_OUT_ROOT>/out/`, which must hold exactly one
 `ckpt_tokens_*_final.pt`. Train those two first, then the nine freeze-and-retrain configs:
 
 ```bash
@@ -233,8 +233,8 @@ for EXP in $(basename -s .yaml conf/experiment/s_two_tower_frz_*.yaml); do
     { echo "exp=$EXP host=$(hostname) start=$(date -Is)"
       torchrun --standalone --nproc_per_node=8 --no-python scripts/run/rank_shim.sh \
           scripts/train.py "+experiment=$EXP" \
-          system.data_root="$DUALSPS_DATA_ROOT" system.out_root="$DUALSPS_OUT_ROOT"
-    } 2>&1 | tee "$DUALSPS_LOG_DIR/${EXP}_$(date +%Y%m%d-%H%M%S).out"
+          system.data_root="$MSPS_DATA_ROOT" system.out_root="$MSPS_OUT_ROOT"
+    } 2>&1 | tee "$MSPS_LOG_DIR/${EXP}_$(date +%Y%m%d-%H%M%S).out"
 done
 ```
 
@@ -243,9 +243,9 @@ done
 The paper's loss numbers are `val_nll_full_sweep`: one deterministic pass over the whole
 validation set, on the final checkpoint. Each ckpt_tokens_* checkpoint is also scored,
 for the loss-vs-compute curve. `eval_runs.py` appends one record per run to the live ledger
-`<DUALSPS_OUT_ROOT>/results/ledger.jsonl` (or `--ledger PATH`), and exits nonzero if any
+`<MSPS_OUT_ROOT>/results/ledger.jsonl` (or `--ledger PATH`), and exits nonzero if any
 run could not be evaluated. It reads throughput from the training logs in
-`DUALSPS_LOG_DIR` (the `tee` target above). Each command below needs one GPU.
+`MSPS_LOG_DIR` (the `tee` target above). Each command below needs one GPU.
 
 ```bash
 scripts/run/eval_shim.sh scripts/tools/eval_runs.py s_two_tower_seq6_20b s_two_tower_seq12_20b
@@ -253,7 +253,7 @@ python scripts/tools/ledger.py --list        # read the live ledger
 ```
 
 The wall-clock table reads the rows tagged `final_mb12`, which the benchmark appends to the
-live `<DUALSPS_OUT_ROOT>/results/wallclock.jsonl`:
+live `<MSPS_OUT_ROOT>/results/wallclock.jsonl`:
 
 ```bash
 scripts/run/eval_shim.sh scripts/bench_wallclock.py --sweep --reps 2 --mb 12 --tag final_mb12
@@ -295,9 +295,9 @@ freeze-and-retrain wiring against the two source checkpoints on one GPU.
 The final checkpoints of the paper's runs are public on the Hugging Face Hub at
 [`ryankim17920/mechanistic-sps`](https://huggingface.co/ryankim17920/mechanistic-sps)
 (model weights and model config, without optimizer state; the model card lists the runs),
-and `hf_export.py` downloads from there by default, with no login. Set `DUALSPS_HF_REPO`
+and `hf_export.py` downloads from there by default, with no login. Set `MSPS_HF_REPO`
 (or pass `--repo`) to use another repo. The downloads go to
-`<DUALSPS_OUT_ROOT>/out/<run>/`, where the evaluation, the analyses, the freeze-and-retrain
+`<MSPS_OUT_ROOT>/out/<run>/`, where the evaluation, the analyses, the freeze-and-retrain
 configs and `make check FRZ=real` look for them:
 
 ```bash
@@ -352,7 +352,7 @@ and sha256 of both output files:
 | val.bin | 13,099,931 | `b2b137c1…afbf98` |
 | train.bin | 27,089,110,623 | `dc647122…d113c20` |
 
-To check a local copy, run `sha256sum $DUALSPS_DATA_ROOT/data/fineweb-edu-100bt/{val,train}.bin`
+To check a local copy, run `sha256sum $MSPS_DATA_ROOT/data/fineweb-edu-100bt/{val,train}.bin`
 (or the `sha256sum -c` recipe in "1. Data" above).
 
 **Worker count matters.** The layout of `train.bin` depends on `num_proc`. It is identical

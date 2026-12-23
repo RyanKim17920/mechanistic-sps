@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Move run checkpoints between <DUALSPS_OUT_ROOT>/out/<run>/ and a Hugging Face model repo
-(--repo, default $DUALSPS_HF_REPO, else the public ryankim17920/mechanistic-sps), stored
+"""Move run checkpoints between <MSPS_OUT_ROOT>/out/<run>/ and a Hugging Face model repo
+(--repo, default $MSPS_HF_REPO, else the public ryankim17920/mechanistic-sps), stored
 there as <run>/<file>. Downloading from the public repo needs no login; uploading to your own repo
-needs `huggingface-cli login` and --repo (or DUALSPS_HF_REPO).
+needs `huggingface-cli login` and --repo (or MSPS_HF_REPO).
 
     python scripts/tools/hf_export.py upload [<run> ...]            # dry run
     python scripts/tools/hf_export.py upload --apply [<run> ...]    # upload
@@ -18,7 +18,7 @@ weights-only checkpoint ladders read by scripts/analysis/a17_trajectory.py part 
 plus the final of s_two_tower_afsps_20b, which the main repo does not hold) and the embedding
 ladders read by scripts/analysis/a21_emb_divergence.py (<run>/emb_ladder.pt;
 s_two_tower_seq6_20b, s_two_tower_seq6_20b_seed2). Files land in the same places under
-<DUALSPS_OUT_ROOT>/out/<run>/, where those scripts look for them.
+<MSPS_OUT_ROOT>/out/<run>/, where those scripts look for them.
 
 upload with no run names covers every run directory. A file already on the Hub at the
 same size is not uploaded again. --prune deletes a local file only after re-reading its
@@ -105,7 +105,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("upload", "download"))
     ap.add_argument("runs", nargs="*")
-    ap.add_argument("--repo", help="Hugging Face repo id (default: $DUALSPS_HF_REPO, else "
+    ap.add_argument("--repo", help="Hugging Face repo id (default: $MSPS_HF_REPO, else "
                                    f"{repo_paths.HF_REPO_DEFAULT})")
     ap.add_argument("--apply", action="store_true", help="upload: really upload (and prune)")
     ap.add_argument("--prune", action="store_true", help="upload: delete verified local copies")

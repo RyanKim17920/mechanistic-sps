@@ -1,7 +1,7 @@
 """Append-only ledger of evaluation results (one JSON object per line).
 
 eval_runs.py appends one fully provenanced record per evaluated run to the live ledger,
-<DUALSPS_OUT_ROOT>/results/ledger.jsonl (repo_paths.live_ledger()); a re-evaluation appends
+<MSPS_OUT_ROOT>/results/ledger.jsonl (repo_paths.live_ledger()); a re-evaluation appends
 a new record and readers take the newest record per run (latest_per_run). The paper is
 built from the snapshot in git (repo_paths.LEDGER, repo_paths.WALLCLOCK), which changes
 only through --snapshot (`make snapshot`).

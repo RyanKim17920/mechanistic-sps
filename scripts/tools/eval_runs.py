@@ -9,7 +9,7 @@ training job's log, see repo_paths.log_dir()) and the architecture.
 
 Each evaluated run appends one provenanced record (git commit and dirty flag, resolved
 model config, checkpoint sha256, host, Triton-cache state) to the live ledger,
-<DUALSPS_OUT_ROOT>/results/ledger.jsonl (repo_paths.live_ledger()), or to --ledger. The
+<MSPS_OUT_ROOT>/results/ledger.jsonl (repo_paths.live_ledger()), or to --ledger. The
 paper reads the snapshot in scripts/analysis/results/, which only `make snapshot` updates.
 The exit status is nonzero when any requested run could not be evaluated.
 

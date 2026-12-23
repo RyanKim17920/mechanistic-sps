@@ -21,7 +21,7 @@ default (`--frz-source=synthetic`) the gate writes that checkpoint itself: the s
 config's model, initialised with a seed derived from the source run's name, state-tower
 tensors only. Those results are pinned under `<config>@synthetic` / `frz@synthetic`.
 `--frz-source=real` (`make check FRZ=real`) instead reads the trained checkpoints under
-`$DUALSPS_OUT_ROOT/out/<source run>/`.
+`$MSPS_OUT_ROOT/out/<source run>/`.
 
 `gates/run.py` puts this checkout's `src/` ahead of whatever the venv's editable install
 points at, and checks where `modeling` and `plotting` were imported from.
