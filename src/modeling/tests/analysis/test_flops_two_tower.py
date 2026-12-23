@@ -59,6 +59,19 @@ def test_zero_width_state_mlp_is_a_legal_configuration():
     assert BASE_FLOPS - attn_only == 12 * (2 * 3 * 768 * 2304)
 
 
+def test_sequential_alias_counts_as_the_final_read_map():
+    """The accountant is handed the raw config string, so it resolves the alias itself."""
+    for geometry in (BASE, {**BASE, "state_n_layer": 9, "pred_n_layer": 3},
+                     {**BASE, "read_source": "pred_proj"}):
+        final = two_tower_flops_per_token(**{**geometry, "read_map": "final"})
+        assert two_tower_flops_per_token(**{**geometry, "read_map": "sequential"}) == final
+        assert forward_flops_per_token(
+            "two_tower", 12, 768, two_tower={**geometry, "read_map": "sequential"}) == final
+    for unknown in ("Sequential", "seq"):                      # the alias is exact
+        with pytest.raises(ValueError):
+            two_tower_flops_per_token(**{**BASE, "read_map": unknown})
+
+
 def test_rejects_unknown_settings():
     with pytest.raises(ValueError):
         two_tower_flops_per_token(**{**BASE, "read_map": "sideways"})

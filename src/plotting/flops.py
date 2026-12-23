@@ -131,6 +131,10 @@ def two_tower_flops_per_token(
         raise ValueError("both towers need at least one layer")
     if state_hidden % head_dim or pred_hidden % head_dim:
         raise ValueError("tower widths must be multiples of the head dim")
+    # Callers pass the raw config string, so resolve an input alias ("sequential") here,
+    # once for all of them. Imported late: the rest of this module needs no torch.
+    from modeling.models.two_tower.core import normalize_read_map
+    read_map = normalize_read_map(read_map)
     # read_map only changes WHICH state level is read, never a matmul shape; it matters
     # only through whether some pred block reads level L_s (the read head below).
     if read_map not in ("pre", "post", "top", "final", "explicit"):
