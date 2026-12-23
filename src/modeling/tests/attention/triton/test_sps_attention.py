@@ -2,7 +2,9 @@ import math
 
 import pytest
 import torch
-import triton
+
+# Triton ships only for Linux x86-64; elsewhere skip the module instead of failing collection.
+triton = pytest.importorskip("triton")
 
 
 def _import_triton_sps_attention():
