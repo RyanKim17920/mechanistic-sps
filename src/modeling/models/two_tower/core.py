@@ -785,7 +785,7 @@ class TwoTowerModel(nn.Module):
 
     def state_tower_param_names(self) -> list:
         """Names of every STATE-tower parameter (embedding, blocks, level-L_s read head).
-        Only defined for fully untied towers: otherwise state tensors are also pred/readout
+        Only defined for fully untied towers: otherwise state tensors are also pred
         tensors and "freeze the state tower" has no meaning."""
         assert not (self.config.tie_lm_head or self.tie_attn_across_towers
                     or self.tie_ffn_across_towers or self.tie_norms_across_towers

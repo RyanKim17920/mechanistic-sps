@@ -15,7 +15,7 @@ committed checkpoint ladder of five arms and asks three questions of the traject
   PART A (circuit formation).  At each ladder point, the SYNTHETIC induction probe of
   `a5_induction.py` -- a 256-token random block repeated twice inside a 4096-token
   context, so a head that scores above chance can only be doing in-context copying.  The
-  reported number is `a5`'s own `max_lift` for the readout-query x state-key cell (the
+  reported number is `a5`'s own `max_lift` for the prediction-query x state-key cell (the
   single-stream model has one stream, so its one cell is used).  A companion pass
   measures the other half of the circuit, the STATE-side previous-token mass, on the same
   synthetic contexts.  `run_synthetic`, `summarise` and `prev_token_profile` are IMPORTED
@@ -177,7 +177,7 @@ def prev_token_synth(model, cfg, family, n_seq: int, seed: int = 7):
 
 
 def matching_cell(family: str) -> str:
-    """The 2x2 cell the trajectory follows: the READOUT asking, the MEMORY answering."""
+    """The 2x2 cell the trajectory follows: the PREDICTION stream asking, the STATE stream answering."""
     return "single_query__state_key" if family == "standard" else "pred_query__state_key"
 
 

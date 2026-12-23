@@ -1,6 +1,6 @@
 """A12 -- per-block depth lesions of each tower: which computations each stream requires.
 
-A2 and A8 cut ACROSS the towers (which memory keys / which heads the readout may use).
+A2 and A8 cut ACROSS the towers (which state keys / which heads the prediction stream may use).
 Neither says anything about DEPTH: how much of each tower's 12 blocks is load-bearing for
 language modelling at all.  A12 answers that with the cheapest possible causal probe --
 delete one block's contribution and re-score.

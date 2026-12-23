@@ -3,8 +3,8 @@
 
 The sharing axis of this study (untied two-tower -> tied attention -> tied attention +
 shared gated FFN) costs progressively more NLL.  The thesis-critical question behind that
-axis is mechanistic, not empirical: when ONE tensor serves both the memory (state) stream
-and the readout (pred) stream, are the two streams' gradient demands on that tensor
+axis is mechanistic, not empirical: when ONE tensor serves both the state stream
+and the prediction (pred) stream, are the two streams' gradient demands on that tensor
 *aligned* (so sharing is nearly free and the cost must come from capacity) or
 *uncorrelated* (so sharing forces one tensor to serve two objectives that carry no
 information about each other, and separate parameters are justified from first
@@ -47,12 +47,12 @@ WHICH TENSORS ARE SHARED
     its ``c_proj``.  The state occurrence is ``StateBlock.qkv`` / ``StateBlock.finish_attn``;
     the pred occurrence is ``PredBlock.query`` (q rows), ``PredBlock.read_state`` (k, v
     rows, applied to the STATE residual at level f(i)) and ``PredBlock.finish_attn``.
-    ``read_state`` is attributed to the PRED tower because it is the readout block's own
+    ``read_state`` is attributed to the PRED tower because it is the prediction block's own
     operation, even though its input is the state residual.
   * ``share_ffn_across_towers`` -- ``shared_mlp[i].mlp.{gate,up,down}_proj``, the pooling
     gate ``gate_in``, and the two output gates.
   * ``tie_lm_head`` -- ``transformer.wte.weight IS lm_head.weight``, so the state tower's
-    input embedding and the readout's output head are ONE tensor.  (Only the AFSPS arm
+    input embedding and the prediction stream's output head are ONE tensor.  (Only the AFSPS arm
     sets this; the tied-attention and untied arms leave it false.)
 
 CONTROLS

@@ -1,12 +1,12 @@
-"""A10 -- path tracing: WHICH memory head writes the key the readout matching head reads?
+"""A10 -- path tracing: WHICH state head writes the key the prediction matching head reads?
 
 A9 patches one candidate head and measures recovery.  A10 is the complementary,
-non-interventional decomposition: it takes the readout matching head's actual QK score at
+non-interventional decomposition: it takes the prediction matching head's actual QK score at
 the induction key position and splits it EXACTLY into per-source contributions from the
-memory stream, so the answer is a ranking over every memory head rather than a yes/no on
+state stream, so the answer is a ranking over every state head rather than a yes/no on
 one of them.
 
-The decomposition is exact, not an approximation.  The memory residual the readout reads
+The decomposition is exact, not an approximation.  The state residual the prediction stream reads
 at level L is a literal sum
 
     x_s^(L)[p] = embed[p] + SUM_{b<L} ( c_proj_b(y_b)[p] + mlp_b[p] )
@@ -30,11 +30,11 @@ Two quantities are reported per source:
 The value (OV) path gets the same treatment, cheaply: the same per-source vectors are put
 through the key projection's value twin, through the matching head's output projection
 and straight to the unembedding (the DIRECT path only -- everything downstream of the
-readout block is ignored and the JSON says so), giving each memory source's contribution
+prediction block is ignored and the JSON says so), giving each state source's contribution
 to the logit of the correct continuation.
 
-Two-tower only: the decomposition needs the readout's key projection to be a separate,
-inspectable map over a memory residual, which is exactly what the two towers give and
+Two-tower only: the decomposition needs the prediction stream's key projection to be a separate,
+inspectable map over a state residual, which is exactly what the two towers give and
 what the weight-shared joint families do not.  Other families write a `skipped` record.
 
 Usage:
@@ -67,7 +67,7 @@ def rms_sigma(x, eps):
 
 
 def read_path_modules(model, pred_block):
-    """-> (norm, W_k, b_k, W_v, b_v, level, source_name) for the readout's state read."""
+    """-> (norm, W_k, b_k, W_v, b_v, level, source_name) for the prediction stream's state read."""
     L = int(model.read_levels[pred_block])
     inner = model.n_head_pred * model.head_dim
     if model.read_source == "pred_proj":
@@ -98,7 +98,7 @@ def read_path_modules(model, pred_block):
 
 
 class StateDecomp:
-    """Capture every additive contribution to the memory residual, per block per head."""
+    """Capture every additive contribution to the state residual, per block per head."""
 
     def __init__(self, model, n_levels):
         self.model = model

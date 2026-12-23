@@ -1,8 +1,8 @@
-"""A13 -- how DEEP into the state tower the readout actually has to read.
+"""A13 -- how DEEP into the state tower the prediction stream actually has to read.
 
 A12 asks which blocks' compute is load-bearing.  A13 asks the complementary question about
 the READ INTERFACE, and it is the one with an architectural consequence: `read_map="post"`
-has pred block ``i`` read state level ``f(i) = i + 1``, so the readout tower's last block
+has pred block ``i`` read state level ``f(i) = i + 1``, so the prediction tower's last block
 reads the state tower's OUTPUT.  If a shallower read is just as good, every state block
 above that level is computing something nothing ever consumes, and the architecture can be
 made cheaper.
@@ -25,7 +25,7 @@ invented and no tensor is reshaped.
 
 IMPORTANT, and the caption must say it: a cap applied at eval time to a model TRAINED with
 the uncapped map is a LESION, not a trained architecture.  A flat cap curve is evidence
-that the deep state levels carry no information the readout uses, which MOTIVATES training
+that the deep state levels carry no information the prediction stream uses, which MOTIVATES training
 an ``L_s = K`` / ``L_p = 12`` two-tower; it is not itself that result.  The FLOPs number
 this script prints is therefore labelled `proposal_not_measured`.
 

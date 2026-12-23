@@ -15,8 +15,8 @@ Three measurements, one pass each:
               structure can produce it.  This is the clean number.
   natural     The same quantity on real validation text, with the successor-of-any-
               earlier-occurrence definition.
-  prev_token  Mass at distance exactly 1, per block, per stream (no extra GPU).  A previous-token head in memory at depth d plus prefix matching
-              in the readout at depth >= d is a CIRCUIT; two scatter plots are not.
+  prev_token  Mass at distance exactly 1, per block, per stream (no extra GPU).  A previous-token head in the state stream at depth d plus prefix matching
+              in the prediction stream at depth >= d is a CIRCUIT; two scatter plots are not.
 
 Nulls, all three reported:
   * uniform-over-visible -- the lift denominator (a head that spreads its mass evenly

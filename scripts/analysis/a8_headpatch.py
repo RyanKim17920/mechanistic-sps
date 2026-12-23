@@ -1,13 +1,13 @@
-"""A8 -- causal head patch: does the READOUT matching head USE the MEMORY prev-token head?
+"""A8 -- causal head patch: does the PREDICTION matching head USE the STATE prev-token head?
 
 A5 established the two halves of an induction circuit separately: previous-token heads
-live in the MEMORY tower, prefix-matching (induction) heads live in the READOUT tower.
+live in the STATE tower, prefix-matching (induction) heads live in the PREDICTION tower.
 Co-existence is not a circuit: A5 never shows that the matching head USES the
 prev-token head.  This script is the cheapest causal test of exactly that claim:
 
-    zero the output of a candidate memory-stream previous-token head (its head slice of
+    zero the output of a candidate state-stream previous-token head (its head slice of
     the attention output, before `StateBlock.c_proj`), re-run A5's OWN synthetic
-    repeated-block probe, and measure whether the readout matching head's induction lift
+    repeated-block probe, and measure whether the prediction matching head's induction lift
     collapses.
 
 Nothing is rebuilt.  The probe sequences, the induction-key definition, the attention
@@ -21,15 +21,15 @@ flattens heads and applies `c_proj` to the concatenation.
 
 Arms (all on the same 8 synthetic sequences, same seed, as A5):
   baseline            no ablation
-  prev_k  (k=1..3)    zero one of the top-3 memory-stream previous-token heads
+  prev_k  (k=1..3)    zero one of the top-3 state-stream previous-token heads
   prev_joint          zero all three at once
-  ctrl_k  (k=1..3)    CONTROL: zero a random OTHER head in the SAME memory block, chosen
+  ctrl_k  (k=1..3)    CONTROL: zero a random OTHER head in the SAME state block, chosen
                       among the heads of that block that are NOT in the prev-token top-3
                       and sit below that block's median previous-token mass
   ctrl_joint          zero all three controls at once
 
-Reported per arm: the readout matching head's induction lift (the headline), the
-readout-wide max/mean lift, the memory-tower max lift, and the induction-probe NLL
+Reported per arm: the prediction matching head's induction lift (the headline), the
+prediction stream's max/mean lift, the state-tower max lift, and the induction-probe NLL
 (second repeat, and its core excluding the first 64 positions of the repeat, where a
 match is guaranteed to exist).
 
@@ -37,7 +37,7 @@ Control DISTRIBUTION (a single draw is not a distribution):
   --ctrl-mode {same_block_lowprev (default), random_any, pattern_matched}
   --n-ctrl-draws N   N independent control draws (draw k: rng seed ctrl_seed + k)
   --ctrl-seed S      default CTRL_SEED, so the default run reproduces bit-for-bit
-  --ctrl-exclude-layers L [L ...]  1-indexed memory layers whose heads may never be a
+  --ctrl-exclude-layers L [L ...]  1-indexed state layers whose heads may never be a
                      control (random_any / pattern_matched only); treated heads in those
                      layers stay treated and are reported; output gets '-exL<..>'
 With a non-default mode / N>1 / seed, the result goes to
@@ -80,7 +80,7 @@ NLL_SKIP = 64          # positions of the second repeat with no usable match yet
 # the ablation
 # --------------------------------------------------------------------------------------
 class HeadZero:
-    """Zero given heads' attention output in the MEMORY (state) tower.
+    """Zero given heads' attention output in the state tower.
 
     Wraps `model._attend`, the two-tower forward's only attention dispatch.  The state
     tower calls it once per state block in depth order (`_forward_towers`), so a call counter modulo the number of state blocks is the
@@ -132,7 +132,7 @@ class HeadZero:
 def pick_heads(a5res: dict, n_prev: int = 3, ctrl_mode: str = None,
                ctrl_seed: int = CTRL_SEED, draw: int = 0, head_stats=None,
                match_k: int = None, exclude_layers=()):
-    """-> (matching head dict, [top-n prev-token memory heads], [control heads]).
+    """-> (matching head dict, [top-n prev-token state heads], [control heads]).
 
     Controls come from `select_controls` with rng `default_rng(draw_seed(ctrl_seed,
     draw))`; the defaults reproduce the historical single draw bit-for-bit.
@@ -142,7 +142,7 @@ def pick_heads(a5res: dict, n_prev: int = 3, ctrl_mode: str = None,
     syn = a5res["synthetic"]["per_head"]
     nat = a5res["natural"]["per_head"]
 
-    # strongest readout-query matching head on the SYNTHETIC probe
+    # strongest prediction-query matching head on the SYNTHETIC probe
     best = None
     for r in syn:
         if r["query_stream"] != "pred":
@@ -155,7 +155,7 @@ def pick_heads(a5res: dict, n_prev: int = 3, ctrl_mode: str = None,
                             key_stream=r["key_stream"])
     assert best is not None, "no readout-query induction lift in the A5 result"
 
-    # memory-stream previous-token heads (natural text, as A5 measures prev_token_mass)
+    # state-stream previous-token heads (natural text, as A5 measures prev_token_mass)
     prev_all = []
     per_block = {}
     for r in nat:
@@ -190,12 +190,12 @@ def select_controls(top, per_block, mode=DEFAULT_CTRL_MODE, rng=None, head_stats
     """-> one control head per treated (previous-token) head, same count as `top`.
 
     top        the treated heads, [{block, head, prev_token_mass}, ...]
-    per_block  {block: [prev_token_mass per head]} for the MEMORY stream
+    per_block  {block: [prev_token_mass per head]} for the STATE stream
     rng        np.random.Generator (one per draw; see `draw_seed`)
     exclude    extra (block, head) keys a control may never be (used for the
-               single-stream family, where the readout matching head lives in the same
-               stream as the memory heads)
-    exclude_layers  1-indexed memory layers (layer L = block L-1) whose heads are removed
+               single-stream family, where the prediction matching head lives in the same
+               stream as the state heads)
+    exclude_layers  1-indexed state layers (layer L = block L-1) whose heads are removed
                from the control CANDIDATE pool (random_any and pattern_matched; not
                allowed with same_block_lowprev).  Treated heads in those layers stay
                treated -- see `treated_in_excluded_layers`.  In pattern_matched the
@@ -209,7 +209,7 @@ def select_controls(top, per_block, mode=DEFAULT_CTRL_MODE, rng=None, head_stats
         median and which is not itself a treated head.  `exclude` is NOT applied here so
         the historical draw is reproduced exactly.
     random_any  `len(top)` distinct heads drawn uniformly (without replacement) from
-        every memory-stream head in ANY block, minus the treated heads and `exclude`.
+        every state-stream head in ANY block, minus the treated heads and `exclude`.
     pattern_matched  for each treated head, a non-previous-token head whose attention
         statistics are closest, measured LIVE on the same eval batch the analysis scores
         (`mem_head_stats`).  Matching features (MATCH_FEATURES):
@@ -219,7 +219,7 @@ def select_controls(top, per_block, mode=DEFAULT_CTRL_MODE, rng=None, head_stats
                            dominate the z-score)
             sink_mass      mean attention mass on token position 0
             out_norm       mean L2 norm of the head's output slice entering c_proj
-        Each feature is z-scored over ALL memory-stream heads of the model; distance is
+        Each feature is z-scored over ALL state-stream heads of the model; distance is
         the L2 norm in z-space.  Candidates exclude the treated heads, `exclude`, and
         every head whose previous-token mass is >= PM_PREV_FRAC x the weakest treated
         head's mass (i.e. heads that are themselves previous-token heads).  Treated heads
@@ -290,7 +290,7 @@ def select_controls(top, per_block, mode=DEFAULT_CTRL_MODE, rng=None, head_stats
 
 
 def mem_head_stats(model, cfg, family, seqs, qpos=None):
-    """Live per-head attention statistics of the MEMORY stream on `seqs` (the analysis'
+    """Live per-head attention statistics of the STATE stream on `seqs` (the analysis'
     own eval batch).  -> {(block, head): {entropy, log_distance, sink_mass, out_norm,
     mean_distance}}.  See `select_controls` for the definitions.
     """
@@ -321,7 +321,7 @@ def mem_head_stats(model, cfg, family, seqs, qpos=None):
                 k = (int(v.block), h)
                 add(k, "entropy", ent[h]); add(k, "mean_distance", dist[h])
                 add(k, "sink_mass", sink[h])
-        # output norm: the head's slice of the c_proj input, memory slots only
+        # output norm: the head's slice of the c_proj input, state slots only
         T = X.shape[1]
         handles = []
 

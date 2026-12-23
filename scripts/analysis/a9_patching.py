@@ -1,7 +1,7 @@
 """A9 -- causal activation patching of the induction circuit, plus the natural-text arm.
 
-A5 shows two attention SIGNATURES (previous-token mass in memory, prefix matching in
-readout).  A8 shows that deleting the memory previous-token head costs the readout head
+A5 shows two attention SIGNATURES (previous-token mass in the state stream, prefix matching in
+the prediction stream).  A8 shows that deleting the state previous-token head costs the prediction head
 its induction lift.  Neither is a CIRCUIT measurement: an ablation removes a head's
 contribution to everything downstream, so "the matching head uses the prev-token head's
 output as its key" is still an inference.  This script runs the intervention that decides it.
@@ -31,9 +31,9 @@ which is large and positive in the clean run and is driven towards the distracto
 corrupted run.  Nothing about the token inventory, the positions, or the sequence length
 changes between the two runs -- exactly two tokens move.
 
-The patch then writes the CLEAN memory previous-token head's attention output back into
+The patch then writes the CLEAN state previous-token head's attention output back into
 the corrupted run, at the two edited KEY slots only (p_ans, p_dis).  If the circuit is
-"memory prev-token head -> readout key -> retrieval", restoring that head's output at the
+"state prev-token head -> prediction key -> retrieval", restoring that head's output at the
 key slots restores the answer; if the prev-token head merely coexists with the matching
 head, it cannot.
 
@@ -41,7 +41,7 @@ Recovery fraction, per arm:   (LD_arm - LD_corrupted) / (LD_clean - LD_corrupted
 
 Arms (>= 64 examples, 95% bootstrap CI on every one):
   clean / corrupted            the two endpoints of the metric
-  prev1_keyslots               top-1 memory prev-token head, both key slots      <- headline
+  prev1_keyslots               top-1 state prev-token head, both key slots      <- headline
   prev_top3_keyslots           the three A8 prev-token heads, both key slots
   prev1_answer_slot            top-1 head, ONLY the answer's key slot
   ctrl_head_keyslots           CONTROL: same blocks, a low-prev-token-mass head (A8's
@@ -58,7 +58,7 @@ Arms (>= 64 examples, 95% bootstrap CI on every one):
 Part 2 -- the natural-text arm (A9-natural)
 --------------------------------------------------------------------------------------
 The synthetic probe is noiseless but artificial.  Part 2 repeats A8's ablation (zero the
-memory previous-token heads, everywhere) and scores it on REAL validation text, split
+state previous-token heads, everywhere) and scores it on REAL validation text, split
 into three token sets defined before any ablation is run:
 
   induction        exists u <= t - MIN_GAP with X[u] == X[t+1] and X[u-1] == X[t]
@@ -74,7 +74,7 @@ set: n, clean/ablated top-1 accuracy, clean/ablated NLL, and the deltas.
 
 Part 2 also runs A8's UNRELATED-HEAD control on real text (`control_acc` / `control_nll`
 per set).  It is the same arm with one thing changed -- which heads are zeroed: the same
-number of memory-stream heads, the same `zero` mechanism, the same validation sequences
+number of state-stream heads, the same `zero` mechanism, the same validation sequences
 and the same scored token sets, but with the same-block unrelated heads A8 already uses
 substituted for the previous-token heads (see `control_heads_for_natural`).  Without it
 the accuracy drop is not attributable to the previous-token heads specifically.
@@ -119,10 +119,10 @@ BOOT_SEED = 7
 
 
 # --------------------------------------------------------------------------------------
-# memory-stream head IO -- capture / inject / zero, for every family
+# state-stream head IO -- capture / inject / zero, for every family
 # --------------------------------------------------------------------------------------
 def mem_attn_sites(model, family):
-    """-> [(block_index, c_proj module, n_head, head_dim)] for the MEMORY stream.
+    """-> [(block_index, c_proj module, n_head, head_dim)] for the STATE stream.
 
     Every family in this study ends its attention with `c_proj(y)` where `y` is the
     concatenation of the per-head attention outputs, so a forward PRE-hook on that
@@ -154,7 +154,7 @@ def mem_attn_sites(model, family):
 
 
 class MemHeadIO:
-    """Capture, inject or zero memory-stream head outputs.
+    """Capture, inject or zero state-stream head outputs.
 
     Layout is detected from the tensor the hook receives, so no family branch is needed
     downstream:
@@ -242,18 +242,18 @@ class MemHeadIO:
 # --------------------------------------------------------------------------------------
 def pick_heads(a5res, n_prev=3, ctrl_mode=None, ctrl_seed=A8.CTRL_SEED, draw=0,
                head_stats=None, match_k=None, exclude_layers=()):
-    """-> (matching head, top-n memory prev-token heads, control heads).
+    """-> (matching head, top-n state prev-token heads, control heads).
 
     Identical logic to `a8_headpatch.pick_heads`, with the stream names taken from the
     family instead of hard-coded, so the single-stream transformer (one stream, which is
-    both the memory and the readout) and the joint families are selectable too.  For the
+    both the state and the prediction stream) and the joint families are selectable too.  For the
     two-tower family the result is asserted to equal A8's, so the two analyses are
     guaranteed to be talking about the same three heads.
 
     Control selection is NOT re-implemented here: it is `A8.select_controls` (mode,
     seed and draw as in `A8.pick_heads`; defaults = the historical single draw).  In the
     non-default modes the single-stream family also excludes the matching head, which
-    lives in the same stream as the memory heads there.
+    lives in the same stream as the state heads there.
     """
     ctrl_mode = ctrl_mode or A8.DEFAULT_CTRL_MODE
     match_k = A8.MATCH_K if match_k is None else match_k
@@ -277,7 +277,7 @@ def pick_heads(a5res, n_prev=3, ctrl_mode=None, ctrl_seed=A8.CTRL_SEED, draw=0,
     for r in a5res["natural"]["per_head"]:
         if r["query_stream"] != mem_q or "prev_token_mass" not in r:
             continue
-        # A memory-query row exists once per key stream.  A previous-token head is defined
+        # A state-query row exists once per key stream.  A previous-token head is defined
         # by WHERE ITS ATTENTION GOES, not by which key set the neighbour sits in, so the
         # distance-1 mass is SUMMED over key streams.  Two-tower and the single-stream
         # model have one key stream, so this is identical to A8 there; in the joint
@@ -467,7 +467,7 @@ def run_patching(model, cfg, family, exs, match, top_prev, ctrl, io, mh, attn=Tr
         "ctrl_donor_prev1_answer_slot": (prev_spec, "ans", True),
         "prev_top3_answer_slot":   (top3_spec,  "ans",  False),
         "ceiling_block_all_heads": ({b1: list(range(nh_b1))}, "both", False),
-        # sufficiency ceilings: restore EVERY memory head at the key slot(s).  If even
+        # sufficiency ceilings: restore EVERY state head at the key slot(s).  If even
         # this does not rebuild the match, what the key needs is not carried by attention
         # heads at all (embedding / MLP path), and no single-head patch could have worked.
         "ceiling_allheads_answer_slot": (all_spec, "ans",  False),
@@ -622,7 +622,7 @@ def control_heads_for_natural(ctrl, top_prev, match):
 
     Two exclusions are made explicit here rather than left to the selection rule, so a
     control head can never coincide with a head the claim is about:
-      * the readout matching head, and
+      * the prediction matching head, and
       * the previous-token heads themselves,
     are dropped, and duplicates (the same block can be drawn twice) are collapsed.
     """
@@ -649,7 +649,7 @@ def run_natural(model, cfg, family, io, top_prev, n_seq, ctrl=None, match=None,
 
     # ---- real-text unrelated-head control ------------------------------------------
     # Mirrors the arm above in every respect except WHICH heads are zeroed: same `zero`
-    # mechanism on the same memory-stream c_proj pre-hook, same validation sequences
+    # mechanism on the same state-stream c_proj pre-hook, same validation sequences
     # (`starts` is reused, not redrawn), same scored token sets.
     ctrl_use = control_heads_for_natural(ctrl or [], top_prev, match)
     nll_k = cor_k = None
@@ -848,7 +848,7 @@ def main():
                                              args.nat_seq, ctrl=ctrl, match=match)
             else:
                 # stream-aware exclusion: the matching head only shares a stream with the
-                # memory heads in the single-stream family
+                # state heads in the single-stream family
                 mfilt = match if family == "standard" else None
                 nat_draws = [control_heads_for_natural(c, top_prev, mfilt) for c in draws]
                 res["natural"] = run_natural(model, cfg, family, io, top_prev,

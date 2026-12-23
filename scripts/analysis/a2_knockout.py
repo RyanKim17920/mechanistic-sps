@@ -1,13 +1,13 @@
-"""A2 -- causal distance-band knockout of the memory read.  -> F1 (hero, with A5)
+"""A2 -- causal distance-band knockout of the state read.  -> F1 (hero, with A5)
 
 The causal test of whether the long-range attention mass is load-bearing or decoration.
 
-Intervention.  For the readout stream's read of the memory keys, restrict which memory
+Intervention.  For the prediction stream's read of the state keys, restrict which state
 keys a query may use by TOKEN DISTANCE, then re-score.  Two bands, so the two curves can
 cross -- which is the figure's whole content:
 
-    near   keep memory keys at distance <= cap   (the far band is knocked out)
-    far    keep memory keys at distance >  cap   (the near band is knocked out)
+    near   keep state keys at distance <= cap   (the far band is knocked out)
+    far    keep state keys at distance >  cap   (the near band is knocked out)
 
 and two interventions on the knocked-out band, because the choice is itself a confound:
 
@@ -258,7 +258,7 @@ def patch_standard(model, ko):
 
     Visibility is plain causal AND same-document, the document index being the model's
     own `generate_document_idx` of the input (captured by a forward pre-hook, exactly what
-    the Triton/flex paths mask on).  In the single stream EVERY key is "memory", so the
+    the Triton/flex paths mask on).  In the single stream EVERY key is "state", so the
     band predicate of `Knockout.band_ablate` acts on all keys; `ko.layers` (a set of block
     indices) plays the role `target_stream` plays in the two-stream families: only those
     blocks' queries are restricted, every other block runs the model's native attention.

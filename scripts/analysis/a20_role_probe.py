@@ -11,7 +11,7 @@ jobs simultaneously:
          name the NEXT token.
 
 The two-tower architecture removes (ii) from the state tower by construction: the state
-residual is never read by the LM head, only by the readout tower's cross-attention, and
+residual is never read by the LM head, only by the prediction tower's cross-attention, and
 the loss reaches it ONLY through those reads.  If role separation is real and not just a
 story, the state tower's residual should become LESS next-token-predictive than a
 single-stream residual at the same depth, while staying AT LEAST as informative about its

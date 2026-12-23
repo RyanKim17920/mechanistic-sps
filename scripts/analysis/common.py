@@ -25,7 +25,7 @@ on four things that are easy to get wrong:
 The unified view every analysis consumes is `AttnView`: one (block, query-stream) pair,
 with per-head probabilities over a key set that is labelled by key stream and key token.
 That abstraction is what makes the 2x2 of A5 (query stream x key stream) expressible for
-the joint family and gracefully degenerate for two-tower, whose readout tower has no
+the joint family and gracefully degenerate for two-tower, whose prediction tower has no
 self keys at all, so its 2x2 collapses to a single key-stream column.
 """
 from __future__ import annotations
@@ -192,7 +192,7 @@ class AttnView:
     p        (nq, nh, K) float32 probabilities, already softmaxed over the VISIBLE keys
     q_tok    (nq,)  int64 token position of each query
     k_tok    (K,)   int64 token position of each key
-    k_stream (K,)   0 = memory/state key, 1 = readout/pred key
+    k_stream (K,)   0 = state key, 1 = pred key
     vis      (nq, K) bool visibility actually used for the softmax
     """
 
@@ -349,7 +349,7 @@ def two_tower_capture(model, X, docs_BxT):
 
 
 def _two_tower_views(model, cfg, X, Y, qpos):
-    """Two-tower: state tower = plain causal self-attention over T state keys; readout
+    """Two-tower: state tower = plain causal self-attention over T state keys; prediction
     tower = queries over the state keys at level f(i); it has no keys of its own.  The key
     set therefore has ONE key stream for pred queries, and the A5 2x2 collapses to a
     single column -- that is a property of the architecture, not a missing measurement.

@@ -1,5 +1,5 @@
-# Two-tower SPS (the paper's two-tower model): a state (memory) tower and a pred (readout)
-# tower over the same T token positions. The state tower is a plain causal decoder; the
+# The paper's two-tower model (Sequential and Two-tower): a state tower and a prediction
+# (pred) tower over the same T token positions. The state tower is a plain causal decoder; the
 # pred tower's queries read the state tower's keys at the level chosen by `read_map`.
 #
 # `hidden_size` / `intermediate_size` / `n_layer` are the shared DEFAULTS; the per-tower
