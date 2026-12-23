@@ -17,6 +17,7 @@ from modeling.models.two_tower.core import (
     TwoTowerConfig,
     TwoTowerModel,
     _MaskSet,
+    normalize_read_map,
     read_level,
 )
 
@@ -174,6 +175,15 @@ def test_read_map_aliases_are_only_the_documented_one():
         build(read_map="Sequential")
     with pytest.raises(AssertionError):
         build(read_map="seq")
+
+
+def test_normalize_read_map_is_the_one_alias_resolver():
+    """Shared by ``TwoTowerConfig`` and by the scripts that read a raw Hydra config."""
+    assert normalize_read_map("sequential") == "final"
+    for value in (*READ_MAPS, "Sequential", "seq", "scaled", ""):   # no validation, no guessing
+        assert normalize_read_map(value) == value
+    for value in (*READ_MAPS, *READ_MAP_ALIASES):
+        assert TwoTowerConfig(**{**SMALL, "read_map": value}).read_map == normalize_read_map(value)
 
 
 def test_final_read_map_decouples_the_two_depths():

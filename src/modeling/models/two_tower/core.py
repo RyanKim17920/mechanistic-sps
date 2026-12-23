@@ -88,6 +88,17 @@ READ_MAPS = ("pre", "post", "top", "final", "explicit")
 # with the canonical value when it is built, so the model, ``model_args`` in checkpoints and
 # everything read from ``model.config`` only ever see ``"final"``.
 READ_MAP_ALIASES = {"sequential": "final"}
+
+
+def normalize_read_map(read_map: str) -> str:
+    """``read_map`` with an input alias replaced by its canonical value. Anything else,
+    known or not, is returned unchanged: validation stays with whoever uses the value.
+
+    Code that reads ``read_map`` from a raw Hydra config, not from ``model.config``, must
+    pass it through here, or a config that trains is rejected when it is evaluated."""
+    return READ_MAP_ALIASES.get(read_map, read_map)
+
+
 READ_SOURCES = ("state_kv", "pred_proj")
 PREDICT_EMBEDDINGS = ("constant", "separate")
 
@@ -141,7 +152,7 @@ class TwoTowerConfig(ModelConfig):
                                       "pred_self_module": "fused"}
 
     def __post_init__(self):
-        self.read_map = READ_MAP_ALIASES.get(self.read_map, self.read_map)
+        self.read_map = normalize_read_map(self.read_map)
 
 
 def read_level(i: int, state_n_layer: int, pred_n_layer: int, read_map: str) -> int:
