@@ -1,6 +1,21 @@
 from __future__ import annotations
 
-"""Two-tower SPS: the memory (state) and readout (pred) streams as two towers.
+"""The two-tower model: the state and prediction (pred) streams as two towers.
+
+This one class, ``TwoTowerModel``, is both of the paper's two-tower arms. ``read_map``
+tells them apart:
+
+* **Sequential** -- ``read_map="final"``: every prediction layer reads the final state layer.
+* **Two-tower** -- ``read_map="post"``: prediction layer i reads the state layer of the
+  same depth.
+
+The other values are the paper's variants: ``"top"`` is Two-tower 12+6, ``"pre"`` is AF-SPS
+and Shared Two-tower, ``"explicit"`` is the freeze-and-retrain hybrids.
+
+Sequential and Two-tower share one forward, ``_forward_towers``. The state tower runs to
+completion, then the prediction tower, in a single feed-forward pass with no recurrence.
+``read_map`` only selects which stored state level each prediction block attends. AF-SPS
+alone uses a second forward, ``_forward_shared_ffn``.
 
 Both towers run over the same T token positions:
 
@@ -706,7 +721,14 @@ class TwoTowerModel(nn.Module):
         return kv_levels, res_levels, x_s
 
     def _forward_towers(self, x_s, x_p, freqs_cis, masks):
-        """The state tower is independent, so run it to completion, then the pred tower."""
+        """The forward path of Sequential, Two-tower and every arm without the shared FFN.
+
+        The state tower runs to completion first and keeps each level the pred tower will
+        read. The pred tower then runs once, block by block, and pred block ``i`` attends
+        state level ``read_levels[i]`` (``L_s`` for every block of Sequential, ``i + 1``
+        for Two-tower). This is one feed-forward pass with no recurrence, and the state
+        tower never reads the pred tower.
+        """
         kv_levels, res_levels, _ = self._state_tower(x_s, freqs_cis, masks)
         for i, block in enumerate(self.transformer.pred_h):
             lvl = self.read_levels[i]
