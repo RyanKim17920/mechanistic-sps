@@ -93,13 +93,22 @@ def _first_line(cmd) -> str | None:
     return ((p.stdout or p.stderr).strip().splitlines() or [None])[0]
 
 
+def cpu_model(cpuinfo: Path = Path("/proc/cpuinfo")) -> str | None:
+    """The CPU model name: from /proc/cpuinfo on Linux, else from sysctl (macOS), else None."""
+    try:
+        text = cpuinfo.read_text()
+    except OSError:   # no /proc on this platform
+        return _first_line(["sysctl", "-n", "machdep.cpu.brand_string"]) or None
+    return next((l.split(":", 1)[1].strip() for l in text.splitlines()
+                 if l.startswith("model name")), None)
+
+
 def host_fingerprint() -> dict:
     import plotting.mpl_cache  # noqa: F401  (the MPLCONFIGDIR the figures use)
     import matplotlib
     import torch
     from matplotlib import font_manager
-    cpu = next((l.split(":", 1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines()
-                if l.startswith("model name")), None)
+    cpu = cpu_model()
     serif = ["Nimbus Roman", "Times New Roman", "Times", "DejaVu Serif"]   # paper_style.py
     font = Path(font_manager.findfont(font_manager.FontProperties(family=serif),
                                       fallback_to_default=False)).name
