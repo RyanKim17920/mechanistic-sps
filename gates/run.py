@@ -345,13 +345,14 @@ def g1(update: bool) -> list[str]:
         if gold.get(k) != files.get(k):
             errs.append(f"{k}: sha256 {gold.get(k, '<missing>')[:12]} -> "
                         f"{files.get(k, '<missing>')[:12]}")
-    # the committed copies in paper/ must be what the pipeline writes (`make paper`)
+    # the copies `make paper` wrote into paper/ (untracked) must be what the pipeline writes now
     committed = {"figs": REPO / "paper" / "figures", "tables": REPO / "paper" / "tables"}
     for k, h in files.items():
         kind, _, name = k.partition("/")
         c = committed.get(kind, Path("/nonexistent")) / name
         if kind in committed and not (c.is_file() and sha256_file(c) == h):
-            errs.append(f"{k}: committed paper/ copy differs from the regenerated file")
+            errs.append(f"{k}: paper/ copy is missing or differs from the regenerated file "
+                        f"(run `make paper` first)")
     return errs
 
 

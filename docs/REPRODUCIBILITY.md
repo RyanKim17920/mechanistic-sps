@@ -84,7 +84,9 @@ ledger (`ledger.jsonl`), the wall-clock benchmark (`wallclock.jsonl`) and the an
 with provenance in `scripts/analysis/results/SOURCES.md`. `scripts/analysis/README.md`
 describes the pipeline and the paper manifest (`scripts/analysis/paper_manifest.yaml`).
 
-`make check` runs the CPU gates described in `gates/README.md` and needs no data, checkpoint
+Run `make paper` before `make check`. `paper/figures/` and `paper/tables/` are not tracked,
+and gate G1 fails until `make paper` has written them. `make check` runs the CPU gates
+described in `gates/README.md` and needs no data, checkpoint
 or environment variable: the freeze-and-retrain gates build their frozen source checkpoint
 on the fly. With the two trained source runs under `$DUALSPS_OUT_ROOT/out/` (train them, or
 download them, below), `make check FRZ=real` also checks the real ones. Some goldens are

@@ -1,4 +1,5 @@
-# Golden gates (gates/run.py). Pass the venv explicitly in a checkout without .venv:
+# Golden gates (gates/run.py). Run `make paper` first: G1 checks the files it writes, which
+# are not tracked. Pass the venv explicitly in a checkout without .venv:
 #   make check PYTHON=<path to venv>/bin/python
 # The freeze-and-retrain gates use a synthetic source checkpoint by default; with the two
 # trained source runs under $DUALSPS_OUT_ROOT/out/, `make check FRZ=real` checks those too.

@@ -6,13 +6,16 @@ from, so a passing `make check` means this code gives the same configs, initial 
 training steps, data order, figures and tables.
 
 ```
+make paper                                        # once, before the first make check (G1 needs its output)
 make check PYTHON=<path to venv>/bin/python     # all gates, ~3 min wall (~40 CPU-min)
 python gates/run.py g2 g5                         # a subset
 python gates/run.py g4 --arms two_tower,frz       # G4 on some arms
 make check FRZ=real                               # frz_* from the trained source checkpoints
 ```
 
-The gates need no data, checkpoint or environment variable. The freeze-and-retrain configs
+Run `make paper` before `make check`: G1 compares the regenerated figures and tables with
+the ones in `paper/figures/` and `paper/tables/`, which `make paper` writes and git does not
+track. The gates need no data, checkpoint or environment variable. The freeze-and-retrain configs
 (G3, and G4's `frz` arm) load a frozen state tower from a source run's final checkpoint. By
 default (`--frz-source=synthetic`) the gate writes that checkpoint itself: the source
 config's model, initialised with a seed derived from the source run's name, state-tower
@@ -25,7 +28,7 @@ points at, and checks where `modeling` and `plotting` were imported from.
 
 | Gate | What it pins | Golden | Time |
 |---|---|---|---|
-| G1 | The paper pipeline: the sha256 of the snapshotted `ledger.jsonl` and `wallclock.jsonl` inputs, the 9 figures of `paper_figures.FIGS` as PDF, and the 13 `make_tables` tables plus `numbers.tex`, byte for byte (sha256). Also every number in every table, in order, and the multiset of every number the pipeline prints. Each regenerated figure and table must also equal its committed copy in `paper/{figures,tables}`. | `g1/sha256.json`, `g1/numbers.json` (`g1/printed.txt` is the stdout, for reading) | 90 s |
+| G1 | The paper pipeline: the sha256 of the snapshotted `ledger.jsonl` and `wallclock.jsonl` inputs, the 9 figures of `paper_figures.FIGS` as PDF, and the 13 `make_tables` tables plus `numbers.tex`, byte for byte (sha256). Also every number in every table, in order, and the multiset of every number the pipeline prints. Each regenerated figure and table must also equal the copy `make paper` wrote into `paper/{figures,tables}`. Those directories are not tracked, so G1 fails on a fresh clone until `make paper` has run. | `g1/sha256.json`, `g1/numbers.json` (`g1/printed.txt` is the stdout, for reading) | 90 s |
 | G2 | The resolved Hydra config (`+experiment=<name>`, `system.data_root=/DATA_ROOT`) of all 39 paper and freeze-and-retrain configs. | `g2/<config>.yaml` | 6 s |
 | G3 | The init `state_dict` sha256 of all 39 configs at full size on CPU, seeded as `train.py` seeds rank 0. For `frz_*` this includes loading and freezing the state tower from the source checkpoint (synthetic or real, see above). Also the parameter counts and `model_args`, the dataclass saved in every checkpoint. | `g3.json` | 115 s |
 | G4 | `scripts/train.py` itself, run on CPU in fp32 through `gates/cpu_train.py`: 3 optimizer steps of 2 micro-batches. Steps 0–1 fall in LR warmup, and step 2 falls in the linear decay. It pins the exact grad norm of every step (float hex), the log lines (loss, lr, eval NLL), and the sha256 of the final checkpoint's model, optimizer state and CPU RNG, plus its sampler and resume fields. The models are full width. Reduced: `block_size=128`, micro-batch 2, global batch 4, synthetic seeded corpus, and eager flex attention (`flex_compile=false`, since compiled flex has no CPU lowering). There are 10 arms: Transformer, Two-tower 12+12, tied attention, Sequential 12+12, Sequential 6+6 (pause input), Shared Two-tower, Shared Sequential, AF-SPS, 12+6 and freeze-and-retrain. | `g4.json` | 110 s |
