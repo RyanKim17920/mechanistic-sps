@@ -223,7 +223,7 @@ files. `make snapshot` copies the live ledger and wall-clock rows over it; then 
 
 Every GPU script runs through `scripts/run/eval_shim.sh`, which gives the process a fresh
 node-local Triton cache (and the analyses refuse to run without it). A Triton cache shared
-across jobs on a network filesystem has returned wrong kernels without raising any error.
+between processes on a network filesystem has returned wrong kernels without raising any error.
 
 ### 4. Analyses and the paper
 

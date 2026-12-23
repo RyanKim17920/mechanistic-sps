@@ -861,7 +861,7 @@ def main():
                 n_done += 1
                 print(f"  {tag:22s} nll={nll:.6f}  delta={d:+.6f}  "
                       f"({time.time()-t:.0f}s)  [{n_done}]", flush=True)
-                # Written after every arm: a preemption then costs one arm.
+                # Written after every arm: an interrupted run then loses one arm.
                 C.save_json(out_path, res)
 
     # --- per-stream summary: the "which computations each stream requires" number ----

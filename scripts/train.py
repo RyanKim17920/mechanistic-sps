@@ -560,7 +560,7 @@ def main(cfg: DictConfig):
 
     # Coordinated shutdown. The final eval and checkpoint above run on rank 0 only; without
     # this barrier the other ranks exit early, their torchelastic agents wait in the exit
-    # barrier until its 300 s timeout, and the allocation idles to the wall clock. Changes
+    # barrier until its 300 s timeout, and torchrun hangs instead of returning. Changes
     # no number.
     if ddp:
         torch.distributed.barrier(device_ids=[ddp_local_rank])

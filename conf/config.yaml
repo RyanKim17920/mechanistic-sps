@@ -11,7 +11,7 @@ defaults:
   - override hydra/job_logging: disabled
   - _self_
 
-# No Hydra run directory (outputs/<date>/<time>/.hydra in the submit directory): train.py
+# No Hydra run directory (outputs/<date>/<time>/.hydra in the working directory): train.py
 # writes everything it keeps under the run's own out_dir.
 hydra:
   output_subdir: null

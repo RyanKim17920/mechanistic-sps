@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run a python script with a fresh, node-local Triton/Inductor cache:
 #   scripts/run/eval_shim.sh scripts/dualsps/eval_runs.py <run> ...
-# A Triton cache shared across jobs on a network filesystem can return wrong kernels
+# A Triton cache shared between processes on a network filesystem can return wrong kernels
 # without any error (measured on one checkpoint: val NLL 9.71 through the shared cache,
 # 3.11 through a clean one). Every GPU evaluation and analysis goes through this shim.
 set -euo pipefail
