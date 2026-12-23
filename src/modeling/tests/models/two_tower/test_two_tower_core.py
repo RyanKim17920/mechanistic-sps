@@ -12,6 +12,8 @@ import pytest
 import torch
 
 from modeling.models.two_tower.core import (
+    READ_MAP_ALIASES,
+    READ_MAPS,
     TwoTowerConfig,
     TwoTowerModel,
     _MaskSet,
@@ -134,6 +136,44 @@ def test_read_level_final_is_the_state_towers_output_for_every_pred_block():
     x, y = batch()
     _, loss, _ = m(x, y)
     assert torch.isfinite(loss)
+
+
+def test_sequential_is_an_input_alias_of_the_final_read_map():
+    """``read_map="sequential"`` is stored as ``"final"``: the config, what a checkpoint
+    saves as ``model_args`` and the built model are those of ``read_map="final"``."""
+    from dataclasses import asdict
+    alias = TwoTowerConfig(**{**SMALL, "read_map": "sequential"})
+    final = TwoTowerConfig(**{**SMALL, "read_map": "final"})
+    assert alias.read_map == "final"
+    assert alias == final and asdict(alias) == asdict(final)
+    a, f = build(read_map="sequential", attn_backend="sdpa"), build(read_map="final", attn_backend="sdpa")
+    assert a.config.read_map == "final" and a.read_levels == f.read_levels
+    sa, sf = a.state_dict(), f.state_dict()
+    assert list(sa) == list(sf) and all(torch.equal(sa[k], sf[k]) for k in sa)
+    x, y = batch()
+    assert torch.equal(a(x, y)[1], f(x, y)[1])
+
+
+def test_sequential_alias_builds_through_hydra_and_saves_final():
+    """The path scripts/train.py takes: instantiate the config node, then asdict()."""
+    from dataclasses import asdict
+    from hydra.utils import instantiate
+    node = {"_target_": "modeling.models.two_tower.core.TwoTowerModel",
+            "config": {"_target_": "modeling.models.two_tower.core.TwoTowerConfig",
+                       **SMALL, "read_map": "sequential"}}
+    model = instantiate(node)
+    assert asdict(model.config)["read_map"] == "final"
+
+
+def test_read_map_aliases_are_only_the_documented_one():
+    assert READ_MAP_ALIASES == {"sequential": "final"}
+    assert not set(READ_MAP_ALIASES) & set(READ_MAPS)          # an alias is never canonical
+    for canonical in READ_MAPS:                                # canonical values pass through
+        assert TwoTowerConfig(**{**SMALL, "read_map": canonical}).read_map == canonical
+    with pytest.raises(AssertionError):                        # unknown values still raise
+        build(read_map="Sequential")
+    with pytest.raises(AssertionError):
+        build(read_map="seq")
 
 
 def test_final_read_map_decouples_the_two_depths():

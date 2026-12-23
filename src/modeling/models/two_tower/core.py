@@ -33,6 +33,7 @@ residual entering it; level ``L_s`` is the state tower's output (read through th
     ``top``       f(i) = L_s - L_p + 1 + i  -- a shorter pred tower reads the TOP L_p levels
     ``final``     f(i) = L_s                -- fully sequential: every pred block reads the
                                                finished state tower's output; L_s != L_p ok
+                                               (``sequential`` is accepted as an alias)
     ``explicit``  f(i) = read_levels[i]     -- the freeze-and-retrain hybrids
 
 Where the pred block's state keys come from (``read_source``):
@@ -83,6 +84,10 @@ from modeling.models.two_tower import attention as attn_backends
 
 
 READ_MAPS = ("pre", "post", "top", "final", "explicit")
+# Input alias, after the paper's name for the ``final`` read. ``TwoTowerConfig`` replaces it
+# with the canonical value when it is built, so the model, ``model_args`` in checkpoints and
+# everything read from ``model.config`` only ever see ``"final"``.
+READ_MAP_ALIASES = {"sequential": "final"}
 READ_SOURCES = ("state_kv", "pred_proj")
 PREDICT_EMBEDDINGS = ("constant", "separate")
 
@@ -134,6 +139,9 @@ class TwoTowerConfig(ModelConfig):
     # every run used (the pred tower had no keys of its own).
     REMOVED_FIELDS: ClassVar[dict] = {"pred_window": 0, "state_pred_window": 0,
                                       "pred_self_module": "fused"}
+
+    def __post_init__(self):
+        self.read_map = READ_MAP_ALIASES.get(self.read_map, self.read_map)
 
 
 def read_level(i: int, state_n_layer: int, pred_n_layer: int, read_map: str) -> int:
