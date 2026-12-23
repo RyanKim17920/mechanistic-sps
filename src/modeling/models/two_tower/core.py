@@ -212,8 +212,13 @@ def _split_heads(x_BxTxC: Tensor, n_head: int, head_dim: int) -> Tensor:
 # blocks
 # ======================================================================================
 class StateBlock(nn.Module):
-    """An ordinary pre-norm causal decoder block, split into steps the forward (and the
-    analysis scripts) can interleave with the pred tower."""
+    """An ordinary pre-norm causal decoder block, split into three steps (``qkv``,
+    ``finish_attn``, ``mlp_step``).
+
+    The Sequential and Two-tower forward (``_forward_towers``) calls them back to back,
+    one state block after another. Only the AF-SPS forward (``_forward_shared_ffn``) steps
+    a state block and a pred block side by side. The analysis scripts override single
+    steps to lesion a block."""
 
     def __init__(self, hidden: int, intermediate: int, n_head: int, head_dim: int,
                  norm_eps: float, bias: bool, dropout: float):

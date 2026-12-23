@@ -24,9 +24,9 @@ writes leaves every read level in place and changes only what flows INTO the lev
 it -- which is the question.  (A13 asks the complementary read-interface question.)
 
 Nothing in `src/` is touched: the lesions are instance-attribute overrides of the two
-public per-block steps `StateBlock`/`PredBlock` already expose for exactly this reason
-(they were split out so the lockstep forward could interleave them), restored after every
-arm.
+public per-block steps `StateBlock`/`PredBlock` already expose (they exist as separate
+steps for the AF-SPS forward, `_forward_shared_ffn`, the only forward that steps a state
+block and a pred block side by side), restored after every arm.
 
 Scoring is the 512-sequence sub-sweep (2.1 M tokens), NOT the 13.1 M-token full sweep:
 72 lesions x 2 models x the full sweep is ~6x the budget, and every number here is a
