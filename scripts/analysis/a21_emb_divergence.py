@@ -66,6 +66,7 @@ import numpy as np
 import torch
 
 from modeling.models.model import GPT2_TOKENS
+from modeling.models.two_tower.core import normalize_read_map
 
 K_NN = 10
 N_PERM = 3
@@ -461,7 +462,7 @@ def compute(run, functional=False, device="cuda"):
     res = dict(analysis="a21_emb_divergence", run=run, seed=seed,
                config=dict(state_n_layer=int(mc.state_n_layer),
                            pred_n_layer=int(mc.pred_n_layer),
-                           read_map=str(mc.read_map),
+                           read_map=normalize_read_map(str(mc.read_map)),
                            predict_embedding=str(mc.predict_embedding),
                            tie_lm_head=bool(mc.tie_lm_head),
                            emb_probe_init=False),

@@ -113,6 +113,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import numpy as np                                                     # noqa: E402
 
 from modeling.models.model import GPT2_TOKENS                          # noqa: E402
+from modeling.models.two_tower.core import normalize_read_map         # noqa: E402
 
 ANALYSIS = "a20_role_probe"
 N_TOKENIZER = GPT2_TOKENS["eos_token_id"] + 1   # GPT-2 tokenizer ids 0..EOS; the rest is padding
@@ -656,7 +657,7 @@ def run_measurement(args):
         n_layer=int(getattr(mc, "n_layer", 0) or 0),
         state_n_layer=int(getattr(mc, "state_n_layer", 0) or 0),
         pred_n_layer=int(getattr(mc, "pred_n_layer", 0) or 0),
-        read_map=str(getattr(mc, "read_map", "")),
+        read_map=normalize_read_map(str(getattr(mc, "read_map", ""))),
         n_fit_seqs=len(fit_starts), n_eval_seqs=len(eval_starts),
         pos_stride=args.pos_stride, pos_per_seq=len(pos),
         n_fit_tokens=int(kf.sum()), n_eval_tokens=int(ke.sum()),
