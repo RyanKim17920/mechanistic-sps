@@ -44,4 +44,7 @@ wandb/
 *.err
 smoke/
 paper/build/
+# written by `make paper`; gate G1 checks them against the goldens
+paper/figures/
+paper/tables/
 .hf_cache/
