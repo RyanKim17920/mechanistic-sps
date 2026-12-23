@@ -38,11 +38,10 @@ wandb/
 # Site settings (copy .env.example)
 .env
 
-# Checkpoints, job logs and local scratch (never part of the release)
+# Checkpoints, run logs and local scratch (never part of the release)
 *.pt
 *.out
 *.err
 smoke/
-slurm/
 paper/build/
 .hf_cache/
