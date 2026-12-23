@@ -66,7 +66,8 @@ Tests: `uv run python -m pytest`.
 
 Sequential is the two-tower model with every prediction layer reading the final state
 layer. Both arms share one forward pass, which runs the state tower and then the prediction
-tower with no recurrence. The `w0` in run names is historical. The full table is in
+tower with no recurrence. `read_map: sequential` is accepted as an alias of `final` and is
+stored as `final`. The `w0` in run names is historical. The full table is in
 [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md#paper-names-and-code-names).
 
 ## License

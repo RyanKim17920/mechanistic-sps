@@ -53,7 +53,8 @@ Face Hub. The paper's names map to them as follows. Classes are under `src/model
 
 `read_map` picks the state layer each prediction layer reads, and the docstring of
 `two_tower/core.py` defines every value. Sequential is the two-tower model with every
-prediction layer reading the final state layer (`read_map: final`). Two-tower reads the
+prediction layer reading the final state layer (`read_map: final`; the model also accepts
+`read_map: sequential` and stores it as `final`). Two-tower reads the
 state layer of the same depth (`read_map: post`). Both run the same forward pass,
 `TwoTowerModel._forward_towers`: the state tower runs to completion, then the prediction
 tower, with no recurrence, and the state tower never reads the prediction tower. Only
