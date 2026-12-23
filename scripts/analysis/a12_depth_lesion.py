@@ -787,7 +787,7 @@ def main():
     val_path = C.val_path_of(cfg)
     L_s, L_p = int(model.state_n_layer), int(model.pred_n_layer)
     print(f"run={run} family={family} L_state={L_s} L_pred={L_p} "
-          f"read_map={cfg.model.config.read_map} read_source={model.read_source} "
+          f"read_map={model.config.read_map} read_source={model.read_source} "
           f"ckpt={ckpath}", flush=True)
 
     t0 = time.time()
@@ -802,7 +802,7 @@ def main():
                       state_hidden=int(model.state_hidden), pred_hidden=int(model.pred_hidden),
                       state_intermediate=int(model.state_intermediate),
                       pred_intermediate=int(model.pred_intermediate),
-                      read_map=str(cfg.model.config.read_map),
+                      read_map=str(model.config.read_map),
                       read_source=str(model.read_source),
                       read_levels=list(model.read_levels)),
         scoring=dict(kind="sub-sweep", n_seq=nseq, n_tokens=ntok,

@@ -110,7 +110,7 @@ def flops_per_token(model, cfg) -> float:
                                else mc.intermediate_size),
         pred_intermediate=int(mc.pred_intermediate if mc.get("pred_intermediate") is not None
                               else mc.intermediate_size),
-        read_map=str(mc.read_map), read_source=model.read_source,
+        read_map=str(model.config.read_map), read_source=model.read_source,
         share_ffn_across_towers=bool(mc.get("share_ffn_across_towers", False)),
         state_intermediate_per_block=(list(spb) if spb is not None else None),
     )

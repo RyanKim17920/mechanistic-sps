@@ -95,11 +95,10 @@ def main():
         return
 
     val_path = C.val_path_of(cfg)
-    mc = cfg.model.config
     L_s, L_p = int(model.state_n_layer), int(model.pred_n_layer)
     native_levels = list(model.read_levels)
     max_available = L_s if model.needs_final_level else L_s - 1
-    print(f"run={run} L_state={L_s} L_pred={L_p} read_map={mc.read_map} "
+    print(f"run={run} L_state={L_s} L_pred={L_p} read_map={model.config.read_map} "
           f"read_source={model.read_source} native_levels={native_levels} "
           f"max_available_level={max_available} ckpt={ckpath}", flush=True)
 
@@ -118,7 +117,7 @@ def main():
             # `read_map` enters the FLOPs count ONLY through the level-L_s read head, which
             # is not allocated at all under read_source="pred_proj". At L_s != L_p the last
             # pred block reads level L_s, which "final" charges exactly.
-            read_map="final" if int(state_n_layer) != L_p else str(mc.read_map),
+            read_map="final" if int(state_n_layer) != L_p else str(model.config.read_map),
             read_source=str(model.read_source),
             head_dim=int(model.head_dim),
             block_size=int(model.config.block_size),
@@ -134,7 +133,7 @@ def main():
                       pred_hidden=int(model.pred_hidden),
                       state_intermediate=int(model.state_intermediate),
                       pred_intermediate=int(model.pred_intermediate),
-                      read_map=str(mc.read_map), read_source=str(model.read_source),
+                      read_map=str(model.config.read_map), read_source=str(model.read_source),
                       native_read_levels=native_levels,
                       max_available_level=max_available),
         scoring=dict(kind="sub-sweep", n_seq=nseq, n_tokens=ntok, val_bin=val_path,
