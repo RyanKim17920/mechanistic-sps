@@ -27,8 +27,8 @@ Nulls, all three reported:
     "Verify, do not assume" that this sits at lift ~ 1.
 
 Family handling.  The 2x2 (query stream x key stream) is complete for the joint family
-(tied SPS): both streams supply queries and both supply keys.  For two-tower at
-pred_window = 0 the readout tower has NO self keys, so the readout-query row has a single
+(tied SPS): both streams supply queries and both supply keys.  In a two-tower model the
+prediction tower has no keys of its own, so the prediction-query row has a single
 key-stream column; that is the architecture, not a gap in the measurement, and the JSON
 says so explicitly via `key_streams`.  A single-stream model has one cell.
 

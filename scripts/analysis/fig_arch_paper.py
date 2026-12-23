@@ -26,8 +26,9 @@ What each panel must show, checked against the model code (src/modeling/models/)
   (c) Two-tower    s_two_tower_w0_equal(6)_20b: separate towers and tables; state tower is a
                    plain causal LM that never reads prediction; prediction layer l reads, via
                    its OWN norm + K,V projection (read_source=pred_proj), the OUTPUT of state
-                   layer l (read_map=post, f(i)=i+1 0-indexed); pred_window=0; the prediction
-                   tower's input is x_t from its own table (predict_embedding=separate).
+                   layer l (read_map=post, f(i)=i+1 0-indexed); the prediction tower attends
+                   state keys only; its input is x_t from its own table
+                   (predict_embedding=separate).
   (d) Sequential   s_two_tower_seq12/seq6_20b: as (c) but read_map=final -- every prediction
                    layer reads the state tower's FINAL output.
 
