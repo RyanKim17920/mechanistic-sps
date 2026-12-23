@@ -36,6 +36,7 @@ from _paths import run_dir, run_glob   # first: puts src/ on sys.path
 import ledger
 import repo_paths
 from modeling.models.model import config_args
+from modeling.models.two_tower.core import normalize_read_map
 
 CONF = str(repo_paths.CONF)
 BLOCK, MB = 4096, 6     # val sequence length and eval micro-batch of every ledger number
@@ -169,7 +170,8 @@ def arch_of(cfg):
                                       else mc.state_intermediate),
             "pred_intermediate": int(mc.intermediate_size if mc.get("pred_intermediate", None) is None
                                      else mc.pred_intermediate),
-            "read_map": str(mc.get("read_map", "post")),
+            # canonical, as the model stores it: this string also goes into the ledger row
+            "read_map": normalize_read_map(str(mc.get("read_map", "post"))),
             "head_dim": d // int(mc.n_head),
             "block_size": int(mc.block_size),
         }
