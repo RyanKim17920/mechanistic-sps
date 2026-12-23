@@ -6,9 +6,9 @@ a new record and readers take the newest record per run (latest_per_run). The pa
 built from the snapshot in git (repo_paths.LEDGER, repo_paths.WALLCLOCK), which changes
 only through --snapshot (`make snapshot`).
 
-    python scripts/dualsps/ledger.py --list [--run X]   # one line per record
-    python scripts/dualsps/ledger.py --show N           # record N (0-based), pretty-printed
-    python scripts/dualsps/ledger.py --snapshot         # copy the live ledger and wall-clock
+    python scripts/tools/ledger.py --list [--run X]   # one line per record
+    python scripts/tools/ledger.py --show N           # record N (0-based), pretty-printed
+    python scripts/tools/ledger.py --snapshot         # copy the live ledger and wall-clock
                                                         # files into the snapshot
 Add --ledger PATH to read another ledger (e.g. --ledger scripts/analysis/results/ledger.jsonl).
 """

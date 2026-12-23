@@ -31,4 +31,4 @@ paper:
 # Copy the live ledger and wall-clock rows ($DUALSPS_OUT_ROOT/results/{ledger,wallclock}.jsonl,
 # where eval_runs.py and bench_wallclock.py append) over the snapshot the paper is built from.
 snapshot:
-	$(PYTHON) scripts/dualsps/ledger.py --snapshot
+	$(PYTHON) scripts/tools/ledger.py --snapshot

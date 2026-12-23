@@ -47,7 +47,7 @@ Validation loss (nats/token, FineWeb-Edu, 20B tokens, two-seed means):
 uv sync                  # Python 3.10, PyTorch 2.9
 make paper               # rebuild every table and figure from the committed results (CPU, minutes)
 make check               # golden gates (after make paper: gate G1 checks its output)
-python scripts/dualsps/hf_export.py download s_two_tower_seq6_20b   # a trained checkpoint
+python scripts/tools/hf_export.py download s_two_tower_seq6_20b   # a trained checkpoint
 ```
 
 Training (one 8×H100 node per run), evaluation, the mechanistic analyses, the mapping from

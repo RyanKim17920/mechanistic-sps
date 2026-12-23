@@ -11,9 +11,9 @@ same rule as scripts/run/env.sh: a variable already set in the environment wins 
     DUALSPS_OUT_ROOT    base of run outputs: <OUT_ROOT>/out/<run>/*.pt (same meaning as Hydra's
                         system.out_root) and the live result files <OUT_ROOT>/results/*.jsonl;
                         default DATA_ROOT
-    DUALSPS_LOG_DIR     logs of the training runs, read by scripts/dualsps/eval_runs.py
+    DUALSPS_LOG_DIR     logs of the training runs, read by scripts/tools/eval_runs.py
                         for throughput and wall-clock; default <DATA_ROOT>/logs
-    DUALSPS_HF_REPO     Hugging Face repo holding the checkpoints (scripts/dualsps/hf_export.py);
+    DUALSPS_HF_REPO     Hugging Face repo holding the checkpoints (scripts/tools/hf_export.py);
                         default ryankim17920/mechanistic-sps, the paper's public checkpoints
     DUALSPS_RESULTS     paper inputs (ledger.jsonl, wallclock.jsonl, analysis JSONs);
                         default <repo>/scripts/analysis/results, the snapshot in git
@@ -76,7 +76,7 @@ def log_dir() -> Path:
 
 HF_REPO_DEFAULT = "ryankim17920/mechanistic-sps"   # public: the paper's final checkpoints
 # public: the checkpoint ladders of a17_trajectory.py part B and the embedding ladders of
-# a21_emb_divergence.py (scripts/dualsps/hf_export.py download --extra)
+# a21_emb_divergence.py (scripts/tools/hf_export.py download --extra)
 HF_EXTRA_REPO = "ryankim17920/mechanistic-sps-extra"
 
 

@@ -14,8 +14,8 @@ paper reads the snapshot in scripts/analysis/results/, which only `make snapshot
 The exit status is nonzero when any requested run could not be evaluated.
 
 Usage (GPU, through scripts/run/eval_shim.sh):
-        python scripts/dualsps/eval_runs.py <run> [<run> ...] [--ledger PATH]
-        python scripts/dualsps/ledger.py --list | --show N     # read the ledger
+        python scripts/tools/eval_runs.py <run> [<run> ...] [--ledger PATH]
+        python scripts/tools/ledger.py --list | --show N     # read the ledger
 """
 import argparse
 import math

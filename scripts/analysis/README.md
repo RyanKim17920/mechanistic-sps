@@ -42,7 +42,7 @@ environment or `<repo>/.env`; there are no machine-specific defaults, and the pa
 
 ## The analyses behind the result JSONs
 
-Each GPU analysis loads trained checkpoints (`common.load`, i.e. `scripts/dualsps/eval_runs.py`)
+Each GPU analysis loads trained checkpoints (`common.load`, i.e. `scripts/tools/eval_runs.py`)
 and writes `results/<analysis>_<run>[_<variant>].json`. Run them on a GPU node with a
 node-local Triton cache, which `scripts/run/eval_shim.sh` creates (they assert its marker), e.g.
 `scripts/run/eval_shim.sh scripts/analysis/a5_induction.py --run <run>`.

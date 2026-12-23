@@ -4,12 +4,12 @@
 there as <run>/<file>. Downloading from the public repo needs no login; uploading to your own repo
 needs `huggingface-cli login` and --repo (or DUALSPS_HF_REPO).
 
-    python scripts/dualsps/hf_export.py upload [<run> ...]            # dry run
-    python scripts/dualsps/hf_export.py upload --apply [<run> ...]    # upload
-    python scripts/dualsps/hf_export.py upload --apply --prune <run>  # upload, then delete
+    python scripts/tools/hf_export.py upload [<run> ...]            # dry run
+    python scripts/tools/hf_export.py upload --apply [<run> ...]    # upload
+    python scripts/tools/hf_export.py upload --apply --prune <run>  # upload, then delete
                                                                       # the local copies
-    python scripts/dualsps/hf_export.py download <run> [...] [--all]  # final ckpts (--all: every ckpt)
-    python scripts/dualsps/hf_export.py download --extra <run> [...]  # everything of <run> in the
+    python scripts/tools/hf_export.py download <run> [...] [--all]  # final ckpts (--all: every ckpt)
+    python scripts/tools/hf_export.py download --extra <run> [...]  # everything of <run> in the
                                                                       # extras repo (see below)
 
 --extra downloads from the public ryankim17920/mechanistic-sps-extra instead: the

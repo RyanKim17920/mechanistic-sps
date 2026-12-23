@@ -99,7 +99,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-import common as C  # noqa: E402  (also fixes sys.path for src/ and scripts/dualsps)
+import common as C  # noqa: E402  (also fixes sys.path for src/ and scripts/tools)
 
 # common.py disables autograd process-wide -- every OTHER analysis in this directory is
 # eval-only and must never build a graph.  This one is the exception: the whole

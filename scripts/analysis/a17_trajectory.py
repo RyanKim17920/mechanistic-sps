@@ -56,7 +56,7 @@ if HERE not in sys.path:
 
 import numpy as np
 
-import common as C  # noqa: E402  (puts src/ and scripts/dualsps on sys.path)
+import common as C  # noqa: E402  (puts src/ and scripts/tools on sys.path)
 
 ANALYSIS = "a17_trajectory"
 OUTDIR = os.path.join(C.RESULTS_DIR, "a17")

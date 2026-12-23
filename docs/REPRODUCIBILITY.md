@@ -248,8 +248,8 @@ run could not be evaluated. It reads throughput from the training logs in
 `DUALSPS_LOG_DIR` (the `tee` target above). Each command below needs one GPU.
 
 ```bash
-scripts/run/eval_shim.sh scripts/dualsps/eval_runs.py s_two_tower_seq6_20b s_two_tower_seq12_20b
-python scripts/dualsps/ledger.py --list        # read the live ledger
+scripts/run/eval_shim.sh scripts/tools/eval_runs.py s_two_tower_seq6_20b s_two_tower_seq12_20b
+python scripts/tools/ledger.py --list        # read the live ledger
 ```
 
 The wall-clock table reads the rows tagged `final_mb12`, which the benchmark appends to the
@@ -301,9 +301,9 @@ and `hf_export.py` downloads from there by default, with no login. Set `DUALSPS_
 configs and `make check FRZ=real` look for them:
 
 ```bash
-python scripts/dualsps/hf_export.py download s_two_tower_seq6_20b        # final checkpoint
-python scripts/dualsps/hf_export.py download --all s_two_tower_seq6_20b  # every checkpoint the repo holds
-python scripts/dualsps/hf_export.py upload --apply --repo <you>/<repo> s_two_tower_seq6_20b   # your own repo
+python scripts/tools/hf_export.py download s_two_tower_seq6_20b        # final checkpoint
+python scripts/tools/hf_export.py download --all s_two_tower_seq6_20b  # every checkpoint the repo holds
+python scripts/tools/hf_export.py upload --apply --repo <you>/<repo> s_two_tower_seq6_20b   # your own repo
 ```
 
 ## Layout
@@ -317,7 +317,7 @@ python scripts/dualsps/hf_export.py upload --apply --repo <you>/<repo> s_two_tow
 | `src/training/`, `src/data/` | Sampler, checkpointing, data preparation |
 | `src/plotting/` | Figure style and the vendored figure fonts (`fonts/`, with their licenses) |
 | `scripts/train.py` | Training entry point (Hydra) |
-| `scripts/dualsps/` | `eval_runs.py`, `ledger.py` (read the ledger, `--snapshot`), `hf_export.py` |
+| `scripts/tools/` | `eval_runs.py`, `ledger.py` (read the ledger, `--snapshot`), `hf_export.py` |
 | `scripts/bench_wallclock.py` | Wall-clock benchmark |
 | `scripts/two_tower/freeze_retrain_check.py` | GPU check of the freeze-and-retrain wiring |
 | `scripts/analysis/` | Analyses, figure and table generators, `results/` |

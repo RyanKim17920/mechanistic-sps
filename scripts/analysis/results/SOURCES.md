@@ -8,7 +8,7 @@ the paper rebuilds from the repository alone:
 
 | File | Snapshot of | Written by | Rows | sha256 |
 |---|---|---|---|---|
-| `ledger.jsonl` | `${DATA_ROOT}/results/ledger.jsonl` | `scripts/dualsps/eval_runs.py` (full validation sweep, one row per evaluation; the paper reads `val_nll_full_sweep`, and the last non-null row of a run wins). The snapshot keeps that row of each of the 61 runs and drops 9 superseded re-evaluations; every run counts toward `\RunsTotal` | 61 rows, 61 runs | `25aff586782e40125433a1a4f3dc0c42349b61d7cdcf4f85b4446770bee224ee` |
+| `ledger.jsonl` | `${DATA_ROOT}/results/ledger.jsonl` | `scripts/tools/eval_runs.py` (full validation sweep, one row per evaluation; the paper reads `val_nll_full_sweep`, and the last non-null row of a run wins). The snapshot keeps that row of each of the 61 runs and drops 9 superseded re-evaluations; every run counts toward `\RunsTotal` | 61 rows, 61 runs | `25aff586782e40125433a1a4f3dc0c42349b61d7cdcf4f85b4446770bee224ee` |
 | `wallclock.jsonl` | `${DATA_ROOT}/results/wallclock.jsonl` | `scripts/bench_wallclock.py` (the paper reads the rows tagged `final_mb12`; the snapshot keeps only those and drops 67 probe, smoke and superseded-sweep rows) | 46 rows | `a4e4bc92d69322fb3d0a707bf5a8681b204e7693745a5cc34fcfb7045a40a2c0` |
 
 Check a copy with `sha256sum scripts/analysis/results/{ledger,wallclock}.jsonl`. Gate G1
@@ -26,7 +26,7 @@ is needed; files land in `<DUALSPS_OUT_ROOT>/out/<run>/`, where the scripts look
 
 - [`ryankim17920/mechanistic-sps`](https://huggingface.co/ryankim17920/mechanistic-sps): the
   20B final of every paper run, weights only. Every analysis that reads a final:
-  `python scripts/dualsps/hf_export.py download <run>`.
+  `python scripts/tools/hf_export.py download <run>`.
 - [`ryankim17920/mechanistic-sps-extra`](https://huggingface.co/ryankim17920/mechanistic-sps-extra):
   what two analyses read beyond the finals.
   - `a17/a17_trajectory_partB_{tiedattn,afsps}_<B>B.json`: the weights-only checkpoints at 1, 2,
@@ -34,8 +34,8 @@ is needed; files land in `<DUALSPS_OUT_ROOT>/out/<run>/`, where the scripts look
     which the main repo does not hold. The 20B point of `tiedattn` is its final in the main repo.
 
     ```
-    python scripts/dualsps/hf_export.py download --extra s_two_tower_w0_equal_tiedattn_20b s_two_tower_afsps_20b
-    python scripts/dualsps/hf_export.py download s_two_tower_w0_equal_tiedattn_20b
+    python scripts/tools/hf_export.py download --extra s_two_tower_w0_equal_tiedattn_20b s_two_tower_afsps_20b
+    python scripts/tools/hf_export.py download s_two_tower_w0_equal_tiedattn_20b
     scripts/run/eval_shim.sh scripts/analysis/a17_trajectory.py partB --arm tiedattn
     scripts/run/eval_shim.sh scripts/analysis/a17_trajectory.py partB --arm afsps
     ```
@@ -48,8 +48,8 @@ is needed; files land in `<DUALSPS_OUT_ROOT>/out/<run>/`, where the scripts look
     the committed GPU result except two kNN overlaps per run, in the fifth decimal). `--functional` also needs the final.
 
     ```
-    python scripts/dualsps/hf_export.py download --extra s_two_tower_seq6_20b s_two_tower_seq6_20b_seed2
-    python scripts/dualsps/hf_export.py download s_two_tower_seq6_20b s_two_tower_seq6_20b_seed2
+    python scripts/tools/hf_export.py download --extra s_two_tower_seq6_20b s_two_tower_seq6_20b_seed2
+    python scripts/tools/hf_export.py download s_two_tower_seq6_20b s_two_tower_seq6_20b_seed2
     scripts/run/eval_shim.sh scripts/analysis/a21_emb_divergence.py --run s_two_tower_seq6_20b --functional
     scripts/run/eval_shim.sh scripts/analysis/a21_emb_divergence.py --run s_two_tower_seq6_20b_seed2 --functional
     ```
