@@ -8,16 +8,13 @@ the paper rebuilds from the repository alone:
 
 | File | Snapshot of | Written by | Rows | sha256 |
 |---|---|---|---|---|
-| `ledger.jsonl` | `${DATA_ROOT}/results/ledger.jsonl` | `scripts/tools/eval_runs.py` (full validation sweep, one row per evaluation; the paper reads `val_nll_full_sweep`, and the last non-null row of a run wins). The snapshot keeps that row of each of the 61 runs and drops 9 superseded re-evaluations; every run counts toward `\RunsTotal` | 61 rows, 61 runs | `25aff586782e40125433a1a4f3dc0c42349b61d7cdcf4f85b4446770bee224ee` |
-| `wallclock.jsonl` | `${DATA_ROOT}/results/wallclock.jsonl` | `scripts/bench_wallclock.py` (the paper reads the rows tagged `final_mb12`; the snapshot keeps only those and drops 67 probe, smoke and superseded-sweep rows) | 46 rows | `a4e4bc92d69322fb3d0a707bf5a8681b204e7693745a5cc34fcfb7045a40a2c0` |
+| `ledger.jsonl` | `${DATA_ROOT}/results/ledger.jsonl` | `scripts/tools/eval_runs.py` (full validation sweep, one row per evaluation; the paper reads `val_nll_full_sweep`, and the last non-null row of a run wins). The snapshot keeps that row of each of the 61 runs and drops 9 superseded re-evaluations; every run counts toward `\RunsTotal` | 61 rows, 61 runs | `25247ee9ad87802dbf45c43219180c9f585ca3cac5316c961ed116f95ef2c08a` |
+| `wallclock.jsonl` | `${DATA_ROOT}/results/wallclock.jsonl` | `scripts/bench_wallclock.py` (the paper reads the rows tagged `final_mb12`; the snapshot keeps only those and drops 67 probe, smoke and superseded-sweep rows) | 46 rows | `d7b38c10c11f3256518b1adfad1207a90312827e4d326c7d7800178dfce734ee` |
 
 Check a copy with `sha256sum scripts/analysis/results/{ledger,wallclock}.jsonl`. Gate G1
 pins both. The live files also hold rows no generator reads (superseded re-evaluations, probe and
 smoke benchmarks); `make snapshot` copies them back in, which changes the two pins but no
 table, figure or number.
-
-The `job_id` field of the rows is the batch-scheduler job id of the evaluation or benchmark
-job; nothing reads it, and the current code no longer records it.
 
 ## Checkpoints behind the result files
 
@@ -69,10 +66,12 @@ directories and the host. The machine-specific part of each is written as a plac
 | `${DATA_ROOT}` | `MSPS_DATA_ROOT` of the machine that ran the job |
 | `${REPO}` | the checkout the job ran from |
 | `${SCRATCH}`, `${HOME}`, `/tmp/${USER}` | other per-user directories |
+| `/tmp/${USER}/eval_cache` | the per-process cache directory of an evaluation, whose name differed from run to run |
 | `node-<k>`, `login-node` | the host the job ran on |
 
-Only these strings differ from what the jobs wrote. Every number, key and list is unchanged,
-which was checked field by field on the parsed JSON. No generator, gate or ledger code reads
+Only these strings differ from what the jobs wrote, and the two snapshots omit one
+bookkeeping field of the rows that no code read. Every number, every other key and every
+list is unchanged, which was checked field by field on the parsed JSON. No generator, gate or ledger code reads
 any of these fields: all inputs are located through `repo_paths` and the `MSPS_*`
 variables.
 
