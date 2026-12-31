@@ -1,0 +1,5 @@
+{
+ "cpu": "AMD EPYC-Genoa Processor",
+ "g4_threads": "4",
+ "torch": "2.9.0+cu128"
+}

@@ -1,0 +1,140 @@
+# The registry of trained runs. The analysis scripts and scripts/bench_wallclock.py read it
+# (through registry.py), so no script spells a run name.
+#
+# arms: one entry per model, keyed by its primary run (= Hydra experiment config).
+#   label       name recorded in the result files
+#   seeds       every run of this config
+#   mean_seeds  seed order for means over seeds when it differs from `seeds`
+arms:
+  s_full_attention_20b_fw100:
+    label: Transformer
+    seeds: [s_full_attention_20b_fw100]
+  s_full_attention_20b_fw100_untied:
+    label: Transformer, untied head
+    seeds: [s_full_attention_20b_fw100_untied, s_full_attention_20b_fw100_untied_seed2]
+  s_sps_w64_20b_fw100:
+    label: SPS
+    seeds: [s_sps_w64_20b_fw100, s_sps_w64_20b_fw100_seed2, s_sps_w64_20b_fw100_seed3]
+    # the seed-1337 run's checkpoint is lost: means use seeds 2 and 3
+    mean_seeds: [s_sps_w64_20b_fw100_seed2, s_sps_w64_20b_fw100_seed3]
+  s_sps_w64_20b_fw100_untied:
+    label: SPS, untied head
+    seeds: [s_sps_w64_20b_fw100_untied, s_sps_w64_20b_fw100_untied_seed2]
+  s_two_tower_afsps_faithful_20b:
+    label: AF-SPS
+    seeds: [s_two_tower_afsps_faithful_20b]
+  s_two_tower_w0_equal_20b:
+    label: Two-tower 12+12
+    seeds: [s_two_tower_w0_equal_20b, s_two_tower_w0_equal_20b_seed2, s_two_tower_w0_equal_20b_seed3]
+  s_two_tower_w0_equal_tiedattn_20b:
+    label: Two-tower 12+12 (shared attn. only)
+    seeds: [s_two_tower_w0_equal_tiedattn_20b]
+  # the MLP-reallocation control: MLP width 1152 in state, 3456 in prediction, at Two-tower
+  # 12+12's parameters and FLOPs
+  s_two_tower_w0_s1152p3456_20b:
+    label: Two-tower 12+12 (MLP realloc.)
+    seeds: [s_two_tower_w0_s1152p3456_20b]
+  s_two_tower_w0_equal6_20b:
+    label: Two-tower 6+6
+    seeds: [s_two_tower_w0_equal6_20b, s_two_tower_w0_equal6_20b_seed2]
+  # the shared-weight Sequential with SPS's own l-1 read
+  s_two_tower_w0_shared_20b:
+    label: Two-tower 12+12, shared weights
+    seeds: [s_two_tower_w0_shared_20b]
+  s_two_tower_asym_20b:
+    label: Two-tower 12+6 (top-aligned)
+    seeds: [s_two_tower_asym_20b]
+  s_two_tower_seq12_20b:
+    label: Sequential 12+12
+    seeds: [s_two_tower_seq12_20b, s_two_tower_seq12_20b_seed2, s_two_tower_seq12_20b_seed3]
+  s_two_tower_seq12_tied_20b:
+    label: Sequential 12+12, shared weights
+    seeds: [s_two_tower_seq12_tied_20b, s_two_tower_seq12_tied_20b_seed2]
+  s_two_tower_seq3p9_20b:
+    label: Sequential 3+9
+    seeds: [s_two_tower_seq3p9_20b]
+  # the three Sequential 6+6 variants, named by head tying x prediction input
+  s_two_tower_seq6_20b:
+    label: Sequential 6+6 (untied head, own table)
+    seeds: [s_two_tower_seq6_20b, s_two_tower_seq6_20b_seed2]
+  s_two_tower_seq6_cpause_20b:
+    label: Sequential 6+6 (untied head, $\langle$predict$\rangle$ input)
+    seeds: [s_two_tower_seq6_cpause_20b]
+  s_two_tower_seq6_slim_20b:
+    label: Sequential 6+6 (tied head, $\langle$predict$\rangle$ input)
+    seeds: [s_two_tower_seq6_slim_20b, s_two_tower_seq6_slim_20b_seed2]
+  s_two_tower_seq9p3_20b:
+    label: Sequential 9+3
+    seeds: [s_two_tower_seq9p3_20b]
+
+# Seed rule: a mean over seeds uses the first n_mean_seeds runs, in mean-seed order.
+n_mean_seeds: 2
+
+# role name -> run, accepted by every script's --run
+roles:
+  transformer: s_full_attention_20b_fw100          # tied head
+  sps: s_sps_w64_20b_fw100                         # tied head
+  two_tower12: s_two_tower_w0_equal_20b
+  two_tower6: s_two_tower_w0_equal6_20b
+  tied_attn: s_two_tower_w0_equal_tiedattn_20b     # Two-tower 12+12, shared attention only
+  sequential12: s_two_tower_seq12_20b
+  sequential6: s_two_tower_seq6_20b
+  sequential6_slim: s_two_tower_seq6_slim_20b      # tied head, <predict> input
+  sequential3p9: s_two_tower_seq3p9_20b
+  sequential9p3: s_two_tower_seq9p3_20b
+  shared_two_tower: s_two_tower_w0_shared_20b
+  shared_sequential: s_two_tower_seq12_tied_20b
+  afsps: s_two_tower_afsps_faithful_20b
+  asym: s_two_tower_asym_20b                       # Two-tower 12+6 (top-aligned)
+
+# the same-layer read against the final read at matched depth, separate weights
+# (a12_compare_ablation.py, g3_final_read_mechanism.py): towers -> the two arms
+read_contrast:
+  12+12: {two_tower: s_two_tower_w0_equal_20b, sequential: s_two_tower_seq12_20b}
+  6+6: {two_tower: s_two_tower_w0_equal6_20b, sequential: s_two_tower_seq6_20b}
+transformer_reference: s_full_attention_20b_fw100_untied
+
+wallclock:                       # scripts/bench_wallclock.py
+  arms:                          # arm tag -> config
+    standard_tied: s_full_attention_20b_fw100
+    standard_untied: s_full_attention_20b_fw100_untied
+    sps_tied: s_sps_w64_20b_fw100
+    sps_untied: s_sps_w64_20b_fw100_untied
+    tt_w0_equal: s_two_tower_w0_equal_20b
+    tt_seq12: s_two_tower_seq12_20b
+    tt_tiedattn: s_two_tower_w0_equal_tiedattn_20b
+    tt_asym: s_two_tower_asym_20b
+    tt_seq6: s_two_tower_seq6_20b
+    tt_seq6_cpause: s_two_tower_seq6_cpause_20b
+    tt_seq6_slim: s_two_tower_seq6_slim_20b
+    tt_afsps_faithful: s_two_tower_afsps_faithful_20b
+    tt_seq9p3: s_two_tower_seq9p3_20b
+    tt_seq3p9: s_two_tower_seq3p9_20b
+    # the Transformer on torch flex-attention, the kernel the two-tower models run on
+    standard_tied_flex: s_full_attention_20b_fw100
+    standard_untied_flex: s_full_attention_20b_fw100_untied
+  overrides:                     # arm tag -> extra Hydra overrides
+    standard_tied_flex: [model.config.use_triton_full_attention=false]
+    standard_untied_flex: [model.config.use_triton_full_attention=false]
+
+trajectory:                      # a17_trajectory.py: arm tag (result file names) -> run
+  untied: s_two_tower_w0_equal_20b
+  seq6: s_two_tower_seq6_20b
+  tiedattn: s_two_tower_w0_equal_tiedattn_20b
+  afsps: s_two_tower_afsps_20b           # AF-SPS before the faithful split (analysis only)
+  single: s_full_attention_20b_fw100
+  seq12: s_two_tower_seq12_20b           # no checkpoint ladder on disk: every point MISSING
+
+lesion_compare:                  # a12_compare_ablation.py: the SPS runs of C2
+  sps: [s_sps_w64_20b_fw100_untied, s_sps_w64_20b_fw100_seed2, s_sps_w64_20b_fw100_seed3]
+
+standard_compare:                # g4_standard_compare.py: label -> runs
+  transformers:
+    Transformer (untied): s_full_attention_20b_fw100_untied
+    Transformer (tied): s_full_attention_20b_fw100
+  separated:
+    Sequential 12+12: [s_two_tower_seq12_20b, s_two_tower_seq12_20b_seed2]
+    Two-tower 12+12: [s_two_tower_w0_equal_20b, s_two_tower_w0_equal_20b_seed2]
+    Sequential 6+6: [s_two_tower_seq6_20b, s_two_tower_seq6_20b_seed2]
+    Two-tower 6+6: [s_two_tower_w0_equal6_20b]
+    SPS (untied): [s_sps_w64_20b_fw100_untied]
